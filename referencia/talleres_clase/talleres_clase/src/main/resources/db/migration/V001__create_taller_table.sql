@@ -1,0 +1,11 @@
+CREATE SEQUENCE taller_seq START WITH 1 INCREMENT BY 1;
+
+CREATE TABLE taller (
+    id BIGINT DEFAULT NEXT VALUE FOR taller_seq NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    fecha DATE NOT NULL,
+    cupo INTEGER NOT NULL,
+    version BIGINT NOT NULL,
+    CONSTRAINT pk_taller PRIMARY KEY (id),
+    CONSTRAINT ck_taller_cupo CHECK (cupo BETWEEN 1 AND 100)
+);

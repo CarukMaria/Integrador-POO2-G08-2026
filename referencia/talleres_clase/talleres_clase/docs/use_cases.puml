@@ -1,0 +1,18 @@
+@startuml Use Cases Overview
+left to right direction
+
+actor "Bedel" as bedel
+
+rectangle "Talleres" {
+    usecase "UC-001\nDar de alta un taller" as UC001
+    usecase "UC-002\nInscribir un participante" as UC002
+    usecase "UC-003\nCancelar una inscripción" as UC003
+    usecase "UC-004\nConsultar inscriptos" as UC004
+}
+
+bedel --> UC001
+bedel --> UC002
+bedel --> UC003
+bedel --> UC004
+
+@enduml
