@@ -65,7 +65,7 @@ Las decisiones adicionales de las etapas 3, 4 y 5 (consulta con `Optional`, esta
 
 ## Flujo de trabajo con AIUP
 
-Todo cambio funcional o de diseño sigue el orden del enunciado (etapas 1 a 5) e ingresa de a uno en `main`:
+Todo cambio funcional o de diseño sigue el orden del enunciado (etapas 1 a 5) e ingresa de a uno en `main`. Las tareas pendientes, sus dependencias y los responsables asignados se consultan en [GitHub Issues](https://github.com/CarukMaria/Integrador-POO2-G08-2026/issues).
 
 1. Configurar nombre de autor en Git (`git config user.name`) y actualizar `main` (`git pull`) antes de correr cualquier skill.
 2. Registrar y commitear primero los cambios en `docs/` (especificación o ADR).
@@ -76,4 +76,4 @@ Todo cambio funcional o de diseño sigue el orden del enunciado (etapas 1 a 5) e
    ./ejecutar.sh playwright-test UC-001
    ```
 4. Revisar el diff generado (`git show`) antes de integrar. No editar ni borrar archivos de `registro/`.
-5. Coordinar el orden de corridas en los issues del repositorio para evitar colisiones de numeración en `registro/`.
+5. Coordinar el orden de corridas en el issue correspondiente para evitar colisiones de numeración en `registro/`.
