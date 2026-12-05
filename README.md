@@ -1,0 +1,78 @@
+# Talleres
+
+Aplicación web de gestión de inscripciones a talleres de extensión para el personal de bedelía, desarrollada en el marco del Trabajo Integrador de Programación Orientada a Objetos II (UNaM).
+
+Permite dar de alta talleres, inscribir participantes respetando cupo y unicidad por documento, cancelar inscripciones vigentes y consultar inscriptos.
+
+## Stack
+
+- Java 21
+- Spring Boot 4 (Spring MVC, Spring Data JPA)
+- JTE (plantillas HTML precompiladas en servidor)
+- H2 en memoria + Flyway
+- JUnit 5, MockMvc, ArchUnit y Playwright
+
+## Requisitos
+
+- JDK 21
+- Maven Wrapper incluido (`./mvnw`)
+- `git` y `opencode` (requeridos únicamente para ejecutar skills de AIUP con `./ejecutar.sh`)
+
+## Ejecución
+
+Iniciar la aplicación en `http://localhost:8080`:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Ejecutar pruebas unitarias y de servidor:
+
+```bash
+./mvnw test
+```
+
+Ejecutar la suite completa, incluidas las pruebas de navegador `*IT` (una vez configurado Failsafe en la primera etapa):
+
+```bash
+./mvnw verify
+```
+
+## Estructura y documentación
+
+La fuente de verdad del proyecto es `docs/` en la raíz. La carpeta `referencia/` conserva la consigna y el material original de la cátedra.
+
+- `docs/vision.md`: problema y alcance del sistema.
+- `docs/requirements.md` y `docs/use_cases/`: requisitos y casos de uso (`UC-001` a `UC-004` y extensiones).
+- `docs/entity_model.md`: modelo de entidades y restricciones.
+- `docs/adr/`: decisiones de arquitectura vinculantes.
+- `referencia/consignas/Integrador.pdf`: enunciado completo del integrador.
+- `referencia/consignas/ejecutar.md`: guía de uso de `ejecutar.sh`.
+
+## Decisiones de diseño
+
+- **ADR-001:** límites transaccionales en servicios (`@Transactional`); `open-in-view` desactivado.
+- **ADR-002:** dominio rico; las reglas de negocio viven en las entidades y no dependen de Spring ni de JTE.
+- **ADR-003:** control de concurrencia optimista sobre `Taller` (`@Version`).
+- **ADR-004:** marco HTML compartido en `src/main/jte/layout/marco.jte`.
+
+Las decisiones adicionales de las etapas 3, 4 y 5 (consulta con `Optional`, estado de inscripción como `enum`, traducción de concurrencia y uso de `Clock`) se documentarán en nuevas ADR a medida que se incorporen.
+
+## Extensiones elegidas
+
+- Pendiente de definición y desarrollo en la segunda semana (etapa 5 de la consigna).
+
+## Flujo de trabajo con AIUP
+
+Todo cambio funcional o de diseño sigue el orden del enunciado (etapas 1 a 5) e ingresa de a uno en `main`:
+
+1. Configurar nombre de autor en Git (`git config user.name`) y actualizar `main` (`git pull`) antes de correr cualquier skill.
+2. Registrar y commitear primero los cambios en `docs/` (especificación o ADR).
+3. Ejecutar el skill correspondiente con `./ejecutar.sh` desde la raíz (con el árbol de Git limpio), por ejemplo:
+   ```bash
+   ./ejecutar.sh implement UC-001
+   ./ejecutar.sh spring-boot-test UC-001
+   ./ejecutar.sh playwright-test UC-001
+   ```
+4. Revisar el diff generado (`git show`) antes de integrar. No editar ni borrar archivos de `registro/`.
+5. Coordinar el orden de corridas en los issues del repositorio para evitar colisiones de numeración en `registro/`.
