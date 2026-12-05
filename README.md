@@ -55,6 +55,7 @@ La fuente de verdad del proyecto es `docs/` en la raíz. La carpeta `referencia/
 - **ADR-002:** dominio rico; las reglas de negocio viven en las entidades y no dependen de Spring ni de JTE.
 - **ADR-003:** control de concurrencia optimista sobre `Taller` (`@Version`).
 - **ADR-004:** marco HTML compartido en `src/main/jte/layout/marco.jte`.
+- **ADR-005:** paquetes planos por capa bajo `edu.unam.talleres` (`controlador`, `servicio`, `modelo`, `repositorio`, `dto`), sin ciclos y verificados con ArchUnit.
 
 Las decisiones adicionales de las etapas 3, 4 y 5 (consulta con `Optional`, estado de inscripción como `enum`, traducción de concurrencia y uso de `Clock`) se documentarán en nuevas ADR a medida que se incorporen.
 

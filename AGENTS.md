@@ -8,13 +8,13 @@
 
 ## Consideraciones del proyecto
 
-La carpeta `docs/` es la fuente de verdad, no el código. Cuando se te pida implementar algo, lee primero la especificación correspondiente:
+La carpeta `docs/` de la raíz es la fuente de verdad, no el código. La carpeta `referencia/` conserva el material original de la cátedra y debe ignorarse al leer especificaciones, ADR o código fuente. Cuando se te pida implementar algo, lee primero la especificación correspondiente:
 
 - `docs/entity_model.md` — Diagrama entidad-relación (ER) y tablas de atributos con reglas de validación. El esquema de las migraciones de Flyway debe coincidir con esto.
 - `docs/use_cases.puml` — Diagrama de actores y casos de uso en PlantUML.
 - `docs/use_cases/UC-NNN-*.md` — Un archivo por caso de uso que incluye: precondiciones, escenario principal de éxito, flujos alternativos, poscondiciones y reglas de negocio. De aquí se derivan los flujos de interfaz de usuario (UI), las etiquetas de los campos y la navegación.
 - `docs/test_cases/TC-NNN-*.md` — Recorridos de extremo a extremo (*end-to-end*) que abarcan varios casos de uso; cada uno se verifica mediante una prueba Playwright denominada `TC<NNN><Nombre>IT`.
-- `docs/adr/**` - Definen las ADR (Architecture Decision Records) registran las decisiones vigentes del proyecto y las razones que llevaron a ellas. Son vinculantes: el agente debe cumplirlas y no puede apartarse de ellas por iniciativa propia. Antes de resolver una cuestión no trivial, consulta las ADR; si ya existe una decisión sobre el tema, la aplica en lugar de decidir desde cero. Si el agente considera que una ADR debería cambiar, no actúa en contra de ella: lo plantea explícitamente y espera la confirmación del equipo. Una decisión solo se modifica mediante una nueva ADR que reemplace a la anterior. Cualquier decisión que hubiera podido tomarse de otra manera cuenta con su propia ADR, redactada en el momento mismo de su adopción. Si no existe una ADR sobre un tema y la decisión admite alternativas razonables, el agente propone una nueva ADR antes de implementar. Las ADR complementan a `docs/vision.md`: el documento de visión describe qué debe hacer el sistema; las ADR explican cómo y por qué se decidió construirlo de determinada manera.
+- `docs/adr/**` — Definen las ADR (Architecture Decision Records): registran las decisiones vigentes del proyecto y las razones que llevaron a ellas. Son vinculantes: el agente debe cumplirlas y no puede apartarse de ellas por iniciativa propia. Antes de resolver una cuestión no trivial, consulta las ADR; si ya existe una decisión sobre el tema, la aplica en lugar de decidir desde cero. Si el agente considera que una ADR debería cambiar, no actúa en contra de ella: lo plantea explícitamente y espera la confirmación del equipo. Una decisión solo se modifica mediante una nueva ADR que reemplace a la anterior. Cualquier decisión que hubiera podido tomarse de otra manera cuenta con su propia ADR, redactada en el momento mismo de su adopción. Si no existe una ADR sobre un tema y la decisión admite alternativas razonables, el agente propone una nueva ADR antes de implementar. Las ADR complementan a `docs/vision.md`: el documento de visión describe qué debe hacer el sistema; las ADR explican cómo y por qué se decidió construirlo de determinada manera.
 
 No hay seguridad: no hay usuarios, contraseñas, roles, sesión ni Spring Security.
 
@@ -41,7 +41,7 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
 
 ## Convenciones del código
 
-- Un paquete por caso de uso bajo `edu.unam.talleres` (p. ej. `inicio`).
+- Paquetes planos por capa bajo `edu.unam.talleres`: `controlador`, `servicio`, `modelo`, `repositorio` y `dto` (ver `docs/adr/ADR-005.md`).
 - Entidades JPA alineadas con Flyway (`snake_case`, secuencias, `allocationSize=1`); `ddl-auto=validate`; sin Lombok; reglas marcadas `// UC-XXX BR-YYY` en entidad o servicio, nunca en controlador ni plantilla.
 - Migraciones en `src/main/resources/db/migration` (`VNNN__descripcion_snake.sql`), una tabla por archivo; nunca editar una migración aplicada.
 - Esquema verificado contra H2 2.x: defaults de secuencia con `NEXT VALUE FOR`.

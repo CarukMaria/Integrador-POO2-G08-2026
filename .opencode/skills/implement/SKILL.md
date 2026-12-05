@@ -24,7 +24,8 @@ Implementá el caso de uso indicado en `$ARGUMENTS` en un solo módulo Maven.
 La pantalla es HTML generado por JTE (`gg.jte`, `jte-spring-boot-starter-3`).
 No hay frontend Angular ni API separada.
 
-Antes de escribir código, leé el código que ya existe y seguí sus paquetes.
+Antes de escribir código, leé el código que ya existe y las ADR vigentes en
+`docs/adr/` (si una ADR define otra estructura de paquetes, aplicá la ADR).
 No abras un layout hexagonal de varios módulos.
 
 No crees tests. Para eso está el skill `spring-boot-test`.
@@ -116,7 +117,10 @@ El id de la regla va con el del caso. Si el caso cita una regla de otro, se cons
 
 ## Backend
 
-Un paquete por caso de uso, dentro del paquete raíz del proyecto.
+Paquetes planos por capa bajo el paquete raíz del proyecto: `controlador`,
+`servicio`, `modelo`, `repositorio` y `dto` (ver `docs/adr/ADR-005.md`). Las
+plantillas JTE conservan sus rutas bajo `src/main/jte/` y actualizan sus
+`@param` al paquete `dto`.
 
 1. `@Entity` alineada con la tabla de Flyway. Campos en `camelCase`. Hibernate
    traduce a `snake_case`. Constructores y accessors explícitos. Sin Lombok.
