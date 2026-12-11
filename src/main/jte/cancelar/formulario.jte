@@ -1,4 +1,4 @@
-@param edu.unam.talleres.cancelar.FormularioCancelacion formulario
+@param edu.unam.talleres.dto.FormularioCancelacion formulario
 
 @template.layout.marco(
         contenido = @`

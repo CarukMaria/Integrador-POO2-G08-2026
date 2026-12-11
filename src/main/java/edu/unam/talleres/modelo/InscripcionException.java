@@ -1,4 +1,4 @@
-package edu.unam.talleres.inscribir;
+package edu.unam.talleres.modelo;
 
 public class InscripcionException extends RuntimeException {
 
