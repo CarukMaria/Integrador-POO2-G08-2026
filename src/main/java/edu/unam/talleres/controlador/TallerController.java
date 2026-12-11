@@ -1,10 +1,13 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.controlador;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
+import edu.unam.talleres.dto.FormularioAltaTaller;
+import edu.unam.talleres.modelo.TallerException;
+import edu.unam.talleres.servicio.TallerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

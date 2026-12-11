@@ -1,4 +1,4 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.modelo;
 
 public class TallerException extends RuntimeException {
 

@@ -1,4 +1,4 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.dto;
 
 public record FormularioAltaTaller(String nombre, String fecha, String cupo, String error, String mensaje) {
 

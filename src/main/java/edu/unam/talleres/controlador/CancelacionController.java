@@ -1,6 +1,8 @@
-package edu.unam.talleres.cancelar;
+package edu.unam.talleres.controlador;
 
-import edu.unam.talleres.inscribir.InscripcionException;
+import edu.unam.talleres.dto.FormularioCancelacion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.servicio.CancelacionService;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

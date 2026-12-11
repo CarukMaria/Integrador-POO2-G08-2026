@@ -1,8 +1,9 @@
-package edu.unam.talleres.inscribir;
+package edu.unam.talleres.repositorio;
 
 import java.util.List;
 
-import edu.unam.talleres.alta.Taller;
+import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Taller;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> {

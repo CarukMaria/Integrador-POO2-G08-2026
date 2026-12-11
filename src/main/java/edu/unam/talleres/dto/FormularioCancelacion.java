@@ -1,4 +1,4 @@
-package edu.unam.talleres.cancelar;
+package edu.unam.talleres.dto;
 
 import java.util.List;
 

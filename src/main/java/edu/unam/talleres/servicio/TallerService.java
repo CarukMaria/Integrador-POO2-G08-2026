@@ -1,7 +1,9 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.servicio;
 
 import java.time.LocalDate;
 
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.repositorio.TallerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

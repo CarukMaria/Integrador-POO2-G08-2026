@@ -1,4 +1,4 @@
-@param edu.unam.talleres.alta.FormularioAltaTaller formulario
+@param edu.unam.talleres.dto.FormularioAltaTaller formulario
 
 @template.layout.marco(
         contenido = @`
