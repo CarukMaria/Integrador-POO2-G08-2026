@@ -1,0 +1,60 @@
+Comando: /spring-boot-test UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 17:14:23
+Fin: 2026-12-13 17:16:37  código de salida: 0
+
+[skill]  -> completed
+[glob] **/*.java -> completed
+[glob] docs/use_cases/*.md -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] src/main/resources/templates/**/*.jte -> completed
+[glob] **/*.jte -> completed
+[grep] no tiene inscriptos vigentes -> completed
+[read]  -> completed
+[read]  -> completed
+[glob] docs/adr/*.md -> completed
+[glob] src/test/resources/** -> completed
+[shell] cat docs/adr/ADR-001.md docs/adr/ADR-002.md docs/adr/ADR-003.md docs/adr/ADR-004.md docs/adr/ADR-005.md -> completed
+[shell] ls -R src/main/resources | head -50; echo '---'; cat src/main/resources/application.properties 2>/dev/null; cat src/main/resources/application.yml 2>/dev/null; echo '---'; grep -n "h2\|test" pom.xml | head -40 -> completed
+[read]  -> completed
+[read]  -> completed
+[write]  -> completed
+[shell] ls | head; (test -x ./mvnw && ./mvnw -q -Dtest=UC004ConsultarInscriptosTest test) || mvn -q -Dtest=UC004ConsultarInscriptosTest test -> completed
+[shell] cat target/surefire-reports/edu.unam.talleres.UC004ConsultarInscriptosTest.txt 2>/dev/null || ls target/surefire-reports -> completed
+[shell] ./mvnw -q test > /tmp/opencode/mvn-test.log 2>&1; echo "exit=$?"; grep -h "Tests run" target/surefire-reports/*.txt -> completed
+Creé `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java` siguiendo la convención existente (`@SpringBootTest`, `@AutoConfigureMockMvc`, MockMvc, H2 con Flyway y `@UseCase`).
+
+La especificación `UC-004` está en **Status: Approved**, así que se probó directamente.
+
+Pruebas incluidas (4):
+
+| Test | Escenario | Reglas |
+|------|-----------|--------|
+| `muestraElFormularioConLosTalleres` | Principal (pasos 1–2) | — |
+| `muestraLosInscriptosVigentesDelTallerElegido` | Principal (pasos 3–4) | BR-001, BR-002 |
+| `avisaCuandoElTallerNoTieneInscriptosVigentes` | A1: Taller sin inscriptos vigentes | BR-001 |
+| `abandonarLaConsultaNoCambiaNingunDato` | A2: El bedel abandona la consulta | — |
+
+Qué verifican:
+
+- **Principal**: sin taller elegido se listan los talleres y no se consulta nada; al elegir uno se muestran solo sus inscriptos vigentes, con nombre y documento, y no aparece lo de otros talleres. También se comprueba que la consulta no crea, modifica ni elimina datos.
+- **BR-001**: la inscripción cancelada no aparece, ni en el modelo ni en el HTML renderizado.
+- **BR-002**: el nombre y el documento se muestran para cada inscripto.
+- **A1**: el taller con solo inscripciones canceladas muestra el mensaje «El taller no tiene inscriptos vigentes.» y no expone a la persona cancelada.
+- **A2**: abandonar por Inicio no altera datos y, al volver, el formulario queda sin taller elegido.
+
+Resultado: `UC004ConsultarInscriptosTest` 4/4 en verde y la suite completa también pasa (69 pruebas, 0 fallas).
+
+Siguiente: `/coverage-check UC-004`.
+
+Sesión: ses_d8ef52f77ffeye42BCpcTaVQfa
