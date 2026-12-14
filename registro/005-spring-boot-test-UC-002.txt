@@ -1,0 +1,57 @@
+Comando: /spring-boot-test UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 17:02:29
+Fin: 2026-12-13 17:07:03  código de salida: 0
+
+[skill]  -> completed
+[shell] ls -R docs | head -60; echo "---"; find src -type d | head -50 -> completed
+[shell] ls src/test/java/edu/unam/talleres 2>/dev/null; find . -name "*Test.java" -not -path "./referencia/*" | head -30 -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] find src/main -type f | sort; echo ---; cat src/test/java/edu/unam/talleres/UseCase.java 2>/dev/null || find . -name UseCase.java -not -path "./referencia/*" -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[read]  -> completed
+[shell] cat src/main/resources/application.properties; ls src/test/resources 2>/dev/null; cat src/test/resources/application.properties 2>/dev/null; cat src/main/resources/db/migration/V002__create_inscripcion_table.sql; echo ---; sed -n '1,200p' docs/entity_model.md -> completed
+[shell] cat pom.xml 2>/dev/null | head -120; ls; echo ---; cat src/test/java/edu/unam/talleres/modelo/InscripcionTest.java; echo ---; cat src/test/java/edu/unam/talleres/arquitectura/ReglasDeArquitecturaTest.java -> completed
+[shell] for f in docs/adr/*.md; do echo "=== $f"; sed -n '1,60p' "$f"; done -> completed
+[shell] cat src/main/java/edu/unam/talleres/dto/TallerOpcion.java; cat src/main/java/edu/unam/talleres/modelo/InscripcionException.java; sed -n '1,80p' docs/use_cases/UC-003-cancelar-una-inscripcion.md -> completed
+[shell] find ~/.m2/repository/org/springframework -name "spring-test-*.jar" | tail -3; for j in $(find ~/.m2/repository/org/springframework -name "spring-test-*.jar" | tail -3); do unzip -l "$j" | grep -i "MockitoSpyBean" && echo "in $j"; done -> completed
+[write]  -> completed
+[edit]  -> completed
+[edit]  -> completed
+[shell] ./mvnw -o -q -Dtest=UC002InscribirUnParticipanteTest test 2>&1 | tail -80 -> completed
+[shell] ls target/surefire-reports | grep UC002; grep -h "Tests run" target/surefire-reports/edu.unam.talleres.UC002InscribirUnParticipanteTest.txt; git status --short -> completed
+[shell] ls -la registro; echo ---; for f in registro/*; do echo "== $f"; cat "$f"; done | head -80 -> completed
+[shell] for f in registro/003-spring-boot-test-UC-001.txt registro/004-continuar.txt registro/005-spring-boot-test-UC-002.txt; do echo "== $f"; cat "$f"; echo; done -> completed
+[shell] ls -la /tmp/opencode 2>/dev/null; find /tmp/opencode -maxdepth 2 -name "*UC002*" -o -maxdepth 2 -name "*uc002*" 2>/dev/null -> completed
+[shell] ./mvnw -o test 2>&1 | grep -E "Tests run|BUILD|ERROR" | head -30 -> completed
+[read]  -> completed
+Listo. UC-002 está en `Approved`, así que escribí la prueba completa.
+
+**Archivo nuevo:** `src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java`
+
+12 pruebas `@SpringBootTest` + `@AutoConfigureMockMvc`, con la anotación `@UseCase` que ya existía:
+
+| Flujo | Pruebas |
+|-------|---------|
+| Principal | formulario con los talleres; inscripción persistida con datos sin espacios y estado `VIGENTE` (BR-004), redirección y flash "Participante inscripto." |
+| A1 Datos faltantes o inválidos | nombre en blanco, documento en blanco, taller faltante y taller inexistente; cada una vuelve al formulario con el mensaje en español y conserva lo ingresado, sin persistir (BR-001) |
+| A2 Cupo completo | con cupo lleno muestra "El taller ya no tiene lugar." y no toca las vigentes; además, una inscripción cancelada libera el lugar (BR-002) |
+| A3 Documento ya inscripto | rechaza el documento duplicado vigente (incluso con espacios) y permite reinscribir si la anterior fue cancelada (BR-003) |
+| A4 El taller cambió | simula la carrera de ADR-003 con un spy del servicio y verifica el mensaje "El taller cambió y la inscripción no quedó hecha." sin persistir |
+| A5 Abandono | al salir y volver, el formulario queda vacío y no hay inscripciones |
+
+Los datos de cada prueba se arman en el propio test (repositorios, servicio y SQL para la inscripción cancelada); el esquema sigue siendo el de Flyway. No edité `**Status:**` ni nada bajo `docs/`.
+
+**Verificación:** `./mvnw -o test` → 58 pruebas, 0 fallos (`UC002`: 12/12, `UC001`: 14/14, modelo y ArchUnit incluidos).
+
+Siguiente: /coverage-check UC-002
+
+Sesión: ses_d8f001154ffes8zjSxi7iz63i1

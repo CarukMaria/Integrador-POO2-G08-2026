@@ -1,0 +1,34 @@
+Comando: continuar ses_d8f13f392ffe8Vfd0H93gDCHdu: La corrida anterior se interrumpió justo después de que terminaste. Los archivos que generaste están guardados en /tmp/opencode/uc001-interrumpida/: UseCase.java y UC001DarDeAltaUnTallerTest.java. Restauralos en sus rutas originales (src/main/java/edu/unam/talleres/UseCase.java y src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java), verificá con ./mvnw test que todo siga pasando y cerrá la tarea sin cambios innecesarios.
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 17:01:03
+Fin: 2026-12-13 17:02:10  código de salida: 0
+
+[shell] ls -l /tmp/opencode/uc001-interrumpida/ 2>/dev/null; echo ===; ls -l src/main/java/edu/unam/talleres/UseCase.java src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java 2>/dev/null; echo ===; git status --short -> completed
+[shell] cp /tmp/opencode/uc001-interrumpida/UseCase.java src/main/java/edu/unam/talleres/UseCase.java && cp /tmp/opencode/uc001-interrumpida/UC001DarDeAltaUnTallerTest.java src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java && ls -l src/main/java/edu/unam/talleres/UseCase.java src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java && git status --short -> completed
+[shell] grep -n "webmvc.test.autoconfigure\|JdbcTemplate\|TallerOpcion\|@UseCase" src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java | head -20; echo ===; grep -c "@Test" src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[shell] ./mvnw -o test 2>&1 | tail -25 -> completed
+Restaurado y verificado.
+
+**Restauración**
+
+- `src/main/java/edu/unam/talleres/UseCase.java`
+- `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java` (versión final: 14 pruebas, `@AutoConfigureMockMvc` del paquete correcto de Spring Boot 4 y verificación de fecha/cupo por fila persistida)
+
+Ambos archivos estaban ausentes en el árbol tras la interrupción; se copiaron desde `/tmp/opencode/uc001-interrumpida/` sin tocar nada más.
+
+**Verificación**
+
+```
+./mvnw test → Tests run: 46, Failures: 0, Errors: 0
+BUILD SUCCESS
+```
+
+- `UC001DarDeAltaUnTallerTest`: 14/14 (flujo principal, A1 y A2)
+- `TallerTest`: 17, `InscripcionTest`: 8, `ReglasDeArquitecturaTest`: 7
+- No se editó `**Status:**` ni ningún archivo de `docs/`.
+
+Único cambio adicional en el árbol: `registro/004-continuar.txt` (archivo de registro de la corrida, ajeno al código).
+
+Siguiente: /coverage-check UC-001
+
+Sesión: ses_d8f13f392ffe8Vfd0H93gDCHdu

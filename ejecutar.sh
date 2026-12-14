@@ -53,8 +53,8 @@ else
   ARGS="$*"
   DESCRIPCION="/$SKILL $ARGS"
   ETIQUETA="$SKILL-$(printf '%s' "$ARGS" | tr -c 'A-Za-z0-9_-' '_' | cut -c1-40 | sed 's/_*$//')"
-  OPCIONES=(--command "$SKILL")
-  MENSAJE=("$ARGS")
+  OPCIONES=()
+  MENSAJE=("@$SKILL $ARGS")
 fi
 
 # Nombre del registro: registro/NNN-etiqueta.*
@@ -101,7 +101,7 @@ SESION=$(grep -o '"sessionID":"[^"]*"' "$EVENTOS" | head -1 | cut -d'"' -f4)
 rm -f "$EVENTOS"
 if [ -n "$SESION" ]; then
   echo "Sesión: $SESION" >> "$BASE.txt"
-  opencode export "$SESION" > "$BASE.export.json" 2>/dev/null
+  opencode session export "$SESION" > "$BASE.export.json" 2>/dev/null
 fi
 
 # Commit con lo que cambió el skill y su registro.
