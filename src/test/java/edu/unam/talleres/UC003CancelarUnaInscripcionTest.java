@@ -15,6 +15,7 @@ import java.util.List;
 
 import edu.unam.talleres.dto.FormularioCancelacion;
 import edu.unam.talleres.dto.InscripcionOpcion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -115,7 +116,7 @@ class UC003CancelarUnaInscripcionTest {
                 .andExpect(flash().attribute("mensaje", MENSAJE_CANCELACION));
 
         // BR-001: la inscripción vigente pasa a cancelada.
-        assertEquals(Inscripcion.CANCELADA, estado(vigente));
+        assertEquals(EstadoInscripcion.CANCELADA.name(), estado(vigente));
         // BR-002: la inscripción no se borra, se conserva como constancia.
         assertEquals(1, inscripciones.count());
         assertEquals(0, vigentes(taller));
@@ -151,7 +152,7 @@ class UC003CancelarUnaInscripcionTest {
                         List.of(), cancelada.toString(), ERROR_NO_VIGENTE, null)));
 
         // Ninguna inscripción cambia de estado.
-        assertEquals(Inscripcion.CANCELADA, estado(cancelada));
+        assertEquals(EstadoInscripcion.CANCELADA.name(), estado(cancelada));
         assertEquals(1, inscripciones.count());
         assertEquals(0, vigentes(taller));
     }
@@ -171,7 +172,7 @@ class UC003CancelarUnaInscripcionTest {
                         ERROR_NO_VIGENTE, null)));
 
         // Las inscripciones vigentes siguen vigentes.
-        assertEquals(Inscripcion.VIGENTE, estado(vigente));
+        assertEquals(EstadoInscripcion.VIGENTE.name(), estado(vigente));
         assertEquals(1, vigentes(taller));
     }
 
@@ -188,7 +189,7 @@ class UC003CancelarUnaInscripcionTest {
                         List.of(opcion(vigente, taller, "Ana Perez", "12345678")), "",
                         ERROR_NO_VIGENTE, null)));
 
-        assertEquals(Inscripcion.VIGENTE, estado(vigente));
+        assertEquals(EstadoInscripcion.VIGENTE.name(), estado(vigente));
         assertEquals(1, vigentes(taller));
     }
 
@@ -207,7 +208,7 @@ class UC003CancelarUnaInscripcionTest {
                 .andExpect(view().name("inicio/principal"));
 
         // La inscripción sigue vigente: abandonar no cancela nada.
-        assertEquals(Inscripcion.VIGENTE, estado(vigente));
+        assertEquals(EstadoInscripcion.VIGENTE.name(), estado(vigente));
         assertEquals(1, vigentes(taller));
 
         // Al volver, la inscripción se sigue ofreciendo para cancelar.
