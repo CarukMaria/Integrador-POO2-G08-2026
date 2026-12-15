@@ -29,6 +29,6 @@ Vínculo entre un participante y un taller, vigente hasta su cancelación.
 | taller_id | Taller al que pertenece la inscripción | Long | 19 | Not Null, Foreign Key (TALLER.id) |
 | nombre | Nombre del participante | String | 100 | Not Null |
 | documento | Documento que identifica al participante | String | 9 | Not Null |
-| estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |
+| estado | Vigencia de la inscripción | EstadoInscripcion | 20 | Not Null, Values: VIGENTE, CANCELADA |
 
 **Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.

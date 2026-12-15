@@ -12,7 +12,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
-import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import org.junit.jupiter.api.AfterAll;
@@ -173,11 +173,11 @@ class UC004ConsultarInscriptosIT {
     }
 
     private long vigentes() {
-        return inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).size();
+        return inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).size();
     }
 
     private long canceladas() {
-        return inscripciones.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA).size();
+        return inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA).size();
     }
 
     @Test

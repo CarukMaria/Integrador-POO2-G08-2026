@@ -1,6 +1,7 @@
 package edu.unam.talleres.controlador;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.unam.talleres.dto.ConsultaFormulario;
 import edu.unam.talleres.servicio.ConsultaService;
@@ -28,12 +29,13 @@ public class ConsultaController {
                     new ConsultaFormulario(consultas.talleres(), "", null, List.of(), false));
             return "consultar/inscriptos";
         }
-        ConsultaResultado resultado = consultas.consulta(tallerId);
-        if (resultado == null) {
+        Optional<ConsultaResultado> resultado = consultas.consulta(tallerId);
+        if (resultado.isEmpty()) {
             return "redirect:/talleres";
         }
+        ConsultaResultado consulta = resultado.get();
         model.addAttribute("formulario", new ConsultaFormulario(consultas.talleres(), tallerId.toString(),
-                resultado.tallerNombre(), resultado.inscriptos(), true));
+                consulta.tallerNombre(), consulta.inscriptos(), true));
         return "consultar/inscriptos";
     }
 }

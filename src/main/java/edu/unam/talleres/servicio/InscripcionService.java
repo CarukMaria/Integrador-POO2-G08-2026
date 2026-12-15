@@ -3,7 +3,7 @@ package edu.unam.talleres.servicio;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
-import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -39,9 +39,9 @@ public class InscripcionService {
         Taller taller = talleres.buscarParaInscribir(tallerId)
                 .orElseThrow(() -> new InscripcionException("El taller elegido no es válido."));
         String documentoLimpio = documento == null ? "" : documento.strip();
-        long vigentes = inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE);
+        long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
         boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
-                .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, Inscripcion.VIGENTE);
+                .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, EstadoInscripcion.VIGENTE);
         inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
     }
 }

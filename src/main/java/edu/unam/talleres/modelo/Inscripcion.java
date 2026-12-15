@@ -2,6 +2,8 @@ package edu.unam.talleres.modelo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,10 +14,6 @@ import jakarta.persistence.SequenceGenerator;
 
 @Entity
 public class Inscripcion {
-
-    public static final String VIGENTE = "VIGENTE";
-
-    public static final String CANCELADA = "CANCELADA";
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "inscripcion_seq")
@@ -32,8 +30,9 @@ public class Inscripcion {
     @Column(length = 9, nullable = false)
     private String documento;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)
-    private String estado;
+    private EstadoInscripcion estado;
 
     protected Inscripcion() {
     }
@@ -53,7 +52,7 @@ public class Inscripcion {
         this.nombre = nombre.strip();
         this.documento = documento.strip();
         // UC-002 BR-004: la inscripción nace vigente.
-        this.estado = VIGENTE;
+        this.estado = EstadoInscripcion.VIGENTE;
     }
 
     public Long getId() {
@@ -74,10 +73,10 @@ public class Inscripcion {
 
     public void cancelar() {
         // UC-003 BR-001: solo una inscripción en estado vigente puede pasar a cancelada.
-        if (!VIGENTE.equals(this.estado)) {
+        if (this.estado != EstadoInscripcion.VIGENTE) {
             throw new InscripcionException("La inscripción ya no está vigente.");
         }
         // UC-003 BR-002: la inscripción no se borra, se conserva como constancia sin vigencia.
-        this.estado = CANCELADA;
+        this.estado = EstadoInscripcion.CANCELADA;
     }
 }

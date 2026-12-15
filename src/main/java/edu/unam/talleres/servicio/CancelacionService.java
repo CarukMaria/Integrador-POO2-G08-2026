@@ -3,6 +3,7 @@ package edu.unam.talleres.servicio;
 import java.util.List;
 
 import edu.unam.talleres.dto.InscripcionOpcion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -24,7 +25,7 @@ public class CancelacionService {
 
     @Transactional(readOnly = true)
     public List<InscripcionOpcion> vigentes() {
-        return inscripciones.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE).stream()
+        return inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).stream()
                 .map(inscripcion -> new InscripcionOpcion(inscripcion.getId(),
                         inscripcion.getTaller().getNombre(), inscripcion.getNombre(),
                         inscripcion.getDocumento()))
