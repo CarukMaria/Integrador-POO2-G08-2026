@@ -1,0 +1,5 @@
+Comando: /playwright-test UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-13 22:11:42
+Fin: 2026-12-13 22:15:19  código de salida: 0
+Sesión: ses_d8de4f801ffenrdoq0rH3B2AEk
