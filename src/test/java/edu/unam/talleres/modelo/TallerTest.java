@@ -163,4 +163,38 @@ class TallerTest {
 
         assertTrue(excepcion.getMessage().contains("lugar"));
     }
+
+    @Test
+    void cerrarInscripcionesCierraUnTallerAbierto() {
+        Taller taller = taller(10);
+        assertTrue(taller.inscripcionAbierta(HOY));
+        assertFalse(taller.isInscripcionesCerradas());
+
+        taller.cerrarInscripciones(HOY);
+
+        assertTrue(taller.isInscripcionesCerradas());
+        assertFalse(taller.inscripcionAbierta(HOY));
+    }
+
+    @Test
+    void rechazaCerrarUnTallerYaCerrado() {
+        Taller taller = taller(10);
+        taller.cerrarInscripciones(HOY);
+
+        TallerException excepcion = assertThrows(TallerException.class,
+                () -> taller.cerrarInscripciones(HOY));
+
+        assertEquals("La inscripción del taller ya está cerrada.", excepcion.getMessage());
+    }
+
+    @Test
+    void rechazaInscripcionCuandoSeCerroManualmenteAntesDeLaFechaLimite() {
+        Taller taller = taller(10);
+        taller.cerrarInscripciones(HOY);
+
+        InscripcionException excepcion = assertThrows(InscripcionException.class,
+                () -> taller.inscribir("Ana", "12345678", 0, false, HOY));
+
+        assertEquals("La inscripción del taller ya cerró.", excepcion.getMessage());
+    }
 }

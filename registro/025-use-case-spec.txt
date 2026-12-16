@@ -1,0 +1,5 @@
+Comando: /use-case-spec 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-16 15:08:21
+Fin: 2026-12-16 15:09:29  código de salida: 0
+Sesión: ses_d7ff57d56ffeS4xniPplpI4rKE

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 
+import java.sql.Date;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -35,6 +36,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -46,6 +48,8 @@ class UC002InscribirUnParticipanteIT {
 
     private static final String MENSAJE_INSCRIPCION = "Participante inscripto.";
 
+    private static final String MENSAJE_CIERRE = "Inscripciones cerradas.";
+
     private static final String NOMBRE_TALLER = "Taller de huerta";
 
     private static final String SIN_TALLERES = "No hay talleres con inscripción abierta.";
@@ -55,6 +59,8 @@ class UC002InscribirUnParticipanteIT {
     private static final String ERROR_DOCUMENTO = "El documento es obligatorio.";
 
     private static final String ERROR_CUPO_COMPLETO = "El taller ya no tiene lugar.";
+
+    private static final String ERROR_INSCRIPCION_CERRADA = "La inscripción del taller ya cerró.";
 
     private static final String ERROR_DUPLICADO = "La persona ya está inscripta en el taller.";
 
@@ -82,6 +88,9 @@ class UC002InscribirUnParticipanteIT {
 
     @Autowired
     private InscripcionRepository inscripciones;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @MockitoSpyBean
     private InscripcionService servicioInscripciones;
@@ -237,6 +246,47 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByText(ERROR_DOCUMENTO)).isVisible();
         assertThat(pagina.getByLabel("Nombre")).hasValue("Ana Perez");
         assertThat(pagina.getByLabel("Taller")).hasValue(taller().getId().toString());
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A4: La inscripción del taller ya cerró", businessRules = "BR-002")
+    void avisaCuandoElBedelCierraLasInscripcionesAntesDeConfirmar() {
+        darDeAltaUnTaller(10);
+        abrirLaInscripcion();
+        assertThat(pagina.getByLabel("Taller").locator("option")).hasText(NOMBRE_TALLER);
+
+        // Una segunda pestaña conserva el listado anterior al cierre.
+        Page desactualizada = contexto.newPage();
+        desactualizada.navigate(url("/talleres/cerrar"));
+        desactualizada.getByLabel("Taller").selectOption(new SelectOption().setLabel(NOMBRE_TALLER));
+        desactualizada.getByRole(AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Cerrar inscripciones")).click();
+        assertThat(desactualizada.getByText(MENSAJE_CIERRE)).isVisible();
+
+        // Step 5: al confirmar desde el listado viejo, la inscripción ya cerró.
+        inscribir("Ana Perez", "12345678");
+
+        assertThat(pagina.getByText(ERROR_INSCRIPCION_CERRADA)).isVisible();
+        assertThat(pagina.getByText(SIN_TALLERES)).isVisible();
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A4: La inscripción del taller ya cerró", businessRules = "BR-002")
+    void avisaCuandoPasoLaFechaLimiteAntesDeConfirmar() {
+        darDeAltaUnTaller(10);
+        abrirLaInscripcion();
+
+        // El taller quedó con la fecha límite vencida antes de confirmar.
+        jdbc.update("update taller set fecha_alta = ?, fecha_limite_inscripcion = ? where id = ?",
+                Date.valueOf(HOY.minusDays(2)), Date.valueOf(HOY.minusDays(1)), taller().getId());
+
+        // Step 5: al confirmar, la inscripción ya cerró.
+        inscribir("Ana Perez", "12345678");
+
+        assertThat(pagina.getByText(ERROR_INSCRIPCION_CERRADA)).isVisible();
+        assertThat(pagina.getByText(SIN_TALLERES)).isVisible();
         assertEquals(0, inscripciones.count());
     }
 
