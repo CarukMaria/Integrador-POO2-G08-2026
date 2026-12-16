@@ -1,6 +1,6 @@
 # Trazabilidad del integrador
 
-**Estado:** corrección implementada y probada con una corrida real de OpenCode en la rama `fix/trazabilidad-registros`, pendiente de push y pull request.  
+**Estado:** corrección implementada, probada y mergeada en `main` mediante el PR #19 (`ffbacfd`); verificación post-merge OK.  
 **Fecha de auditoría:** 2026-12-16  
 **Rama auditada:** `main`  
 **Commit auditado:** `a6d338a`  
@@ -32,7 +32,7 @@ La prioridad deja de ser “reparar los archivos viejos” y pasa a ser:
 
 ## 2. Veredicto
 
-La trazabilidad **no está aprobada**. Hay una mejora parcial en las corridas nuevas, pero persisten problemas históricos visibles:
+Al momento de la auditoría inicial (commit `a6d338a`), la trazabilidad histórica **no estaba aprobada**. Hay una mejora parcial en las corridas nuevas, pero persisten problemas históricos visibles:
 
 - 12 archivos `.export.json` vacíos.
 - 1 archivo `.export.json` ausente.
@@ -45,7 +45,7 @@ Estos problemas **no se pueden corregir sin editar `registro/` o reescribir hist
 
 ### 2.1 Estado de implementación
 
-Al 2026-12-16, en la rama `fix/trazabilidad-registros`:
+Al 2026-12-16, en la rama `fix/trazabilidad-registros` y luego mergeado en `main` con el PR #19 (commit `ffbacfd`):
 
 - `ejecutar.sh` fue corregido para validar el export antes de guardarlo, generar el `.txt` desde la sesión y fallar de forma visible si el export queda vacío o inválido.
 - El script ya no crea un `.export.json` vacío.
@@ -62,7 +62,17 @@ Al 2026-12-16, en la rama `fix/trazabilidad-registros`:
   - no modificó código del proyecto;
   - no modificó ni borró registros históricos.
 
-Pendiente: push de la rama y pull request.
+La rama se subió a GitHub, se abrió el PR #19 y se mergeó en `main` como `ffbacfd`.
+
+### 2.2 Verificación post-merge
+
+Realizada el 2026-12-16 sobre `main` en `ffbacfd`:
+
+- `git status`: árbol limpio y rama al día con `origin/main`.
+- `./mvnw -q test`: **98 pruebas, 0 errores, 0 fallos, 0 omitidas** (según reportes de Surefire).
+- `git log --all --diff-filter=MD --name-status -- registro`: **vacío**; no se modificó ni borró ningún registro histórico.
+- Único cambio en `registro/` en el merge: altas (`A`) de `033-coverage-check-UC-001.txt` y `033-coverage-check-UC-001.export.json`.
+- PR #19 mergeado en `main` como `ffbacfd`.
 
 ---
 
@@ -320,11 +330,11 @@ La corrección se considera terminada cuando:
 | Auditoría inicial | Hecha |
 | Plan de corrección | Hecho |
 | Preservar `registro/` | Verificado: sin modificaciones ni borrados |
-| Documentar brecha | En curso |
+| Documentar brecha | Hecho |
 | Endurecer `ejecutar.sh` | Hecho |
 | Probar script corregido | Hecho con export simulado, export real y corrida real de OpenCode (`coverage-check UC-001`) |
-| Verificación final | `./mvnw test` OK; pendiente push y PR |
-| Pull request | Pendiente |
+| Verificación final | Hecha en `main` post-merge: `./mvnw test` OK (98 pruebas) y `registro/` sin `M`/`D` |
+| Pull request | PR #19 mergeado en `main` como `ffbacfd` |
 
 ---
 
@@ -338,7 +348,7 @@ La corrección se considera terminada cuando:
 3. El diff de `ejecutar.sh` con la validación del export.
 4. Una corrida nueva de prueba con `.txt` completo y `.export.json` válido.
 5. La salida de `./mvnw test`.
-6. El pull request con la explicación de qué se corrigió y qué no.
+6. El PR #19 (mergeado como `ffbacfd`) con la explicación de qué se corrigió y qué no.
 
 La idea es que el docente vea que el equipo:
 
