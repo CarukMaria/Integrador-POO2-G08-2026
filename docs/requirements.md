@@ -8,8 +8,8 @@ Project convention: user stories in Spanish as
 
 | ID | Title | User Story | Priority | Status |
 |----|-------|------------|----------|--------|
-| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha y cupo para que los participantes puedan inscribirse. | High | Open |
-| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller abierto con lugar para que quede como inscripto vigente. | High | Open |
+| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio del taller, fecha límite de inscripción y cupo para que los participantes puedan inscribirse. La fecha de alta es la fecha actual provista por el Clock inyectado (ADR-009) y debe cumplirse: fecha de alta < fecha límite de inscripción <= fecha de inicio del taller. | High | Open |
+| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. Solo se ofrecen talleres con inscripción abierta y la inscripción se permite hasta la fecha límite de inscripción, inclusive. | High | Open |
 | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |
 | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |
 
