@@ -32,7 +32,7 @@ Ejecutar pruebas unitarias y de servidor:
 ./mvnw test
 ```
 
-Ejecutar la suite completa, incluidas las pruebas de navegador `*IT` (una vez configurado Failsafe en la primera etapa):
+Ejecutar la suite completa, incluidas las pruebas de integración y navegador `*IT`, mediante Failsafe:
 
 ```bash
 ./mvnw verify
@@ -56,8 +56,11 @@ La fuente de verdad del proyecto es `docs/` en la raíz. La carpeta `referencia/
 - **ADR-003:** control de concurrencia optimista sobre `Taller` (`@Version`).
 - **ADR-004:** marco HTML compartido en `src/main/jte/layout/marco.jte`.
 - **ADR-005:** paquetes planos por capa bajo `edu.unam.talleres` (`controlador`, `servicio`, `modelo`, `repositorio`, `dto`), sin ciclos y verificados con ArchUnit.
+- **ADR-006:** la consulta de inscriptos representa la ausencia con `Optional`.
+- **ADR-007:** el estado de inscripción se modela con `EstadoInscripcion`.
+- **ADR-008:** los conflictos de bloqueo optimista se traducen a una excepción de dominio fuera de la transacción.
 
-Las decisiones adicionales de las etapas 3, 4 y 5 (consulta con `Optional`, estado de inscripción como `enum`, traducción de concurrencia y uso de `Clock`) se documentarán en nuevas ADR a medida que se incorporen.
+El uso de `Clock` para aplicar la fecha límite de inscripción se documentará en una ADR cuando se implemente esa etapa.
 
 ## Extensiones elegidas
 
