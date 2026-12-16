@@ -53,6 +53,7 @@ Al 2026-12-16, en la rama `fix/trazabilidad-registros`:
 - Se probó el script en un repositorio temporal con un `opencode` simulado:
   - con export válido: generó `.txt`, `.export.json` y commit correctos;
   - con export vacío: terminó con código 1, no creó `.export.json` y dejó el error registrado en el `.txt`.
+- También se probó el parser con un `.export.json` real del repositorio (`registro/032-playwright-test-UC-002.export.json`) en un repositorio temporal: generó 54 líneas de herramientas y no tocó el registro original.
 - `registro/` histórico no fue modificado ni borrado.
 
 Pendiente: probar con una corrida real de `opencode` y abrir el pull request.
@@ -315,7 +316,7 @@ La corrección se considera terminada cuando:
 | Preservar `registro/` | Verificado: sin modificaciones ni borrados |
 | Documentar brecha | En curso |
 | Endurecer `ejecutar.sh` | Hecho |
-| Probar script corregido | Hecho en repositorio temporal con `opencode` simulado |
+| Probar script corregido | Hecho con export simulado y export real en repositorio temporal |
 | Verificación final | Pendiente: falta prueba real y `./mvnw test` |
 | Pull request | Pendiente |
 
@@ -364,6 +365,7 @@ Pruebas realizadas en `/tmp/opencode/` con un `opencode` simulado:
 
 - **Caso válido:** generó `.txt` con `[read] ... -> completed` y respuesta, `.export.json` no vacío y commit `/playwright-test UC-001`.
 - **Caso export vacío:** terminó con código 1, no creó `.export.json` y dejó `Export: error - ...` en el `.txt`.
+- **Caso export real:** usando `registro/032-playwright-test-UC-002.export.json`, generó 54 líneas de herramientas, conservó el export y no modificó el registro original.
 
 No se agregó ningún registro de prueba al repositorio real.
 
