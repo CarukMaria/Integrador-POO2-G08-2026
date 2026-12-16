@@ -2,7 +2,7 @@
 
 Aplicación web de gestión de inscripciones a talleres de extensión para el personal de bedelía, desarrollada en el marco del Trabajo Integrador de Programación Orientada a Objetos II (UNaM).
 
-Permite dar de alta talleres, inscribir participantes respetando cupo y unicidad por documento, cancelar inscripciones vigentes y consultar inscriptos.
+Permite dar de alta talleres, inscribir participantes respetando cupo y unicidad por documento, cancelar inscripciones vigentes, consultar inscriptos y cerrar manualmente las inscripciones de un taller antes de su fecha límite.
 
 ## Stack
 
@@ -43,7 +43,7 @@ Ejecutar la suite completa, incluidas las pruebas de integración y navegador `*
 La fuente de verdad del proyecto es `docs/` en la raíz. La carpeta `referencia/` conserva la consigna y el material original de la cátedra.
 
 - `docs/vision.md`: problema y alcance del sistema.
-- `docs/requirements.md` y `docs/use_cases/`: requisitos y casos de uso (`UC-001` a `UC-004` y extensiones).
+- `docs/requirements.md` y `docs/use_cases/`: requisitos y casos de uso (`UC-001` a `UC-005`).
 - `docs/entity_model.md`: modelo de entidades y restricciones.
 - `docs/adr/`: decisiones de arquitectura vinculantes.
 - `referencia/consignas/Integrador.pdf`: enunciado completo del integrador.
@@ -60,10 +60,11 @@ La fuente de verdad del proyecto es `docs/` en la raíz. La carpeta `referencia/
 - **ADR-007:** el estado de inscripción se modela con `EstadoInscripcion`.
 - **ADR-008:** los conflictos de bloqueo optimista se traducen a una excepción de dominio fuera de la transacción.
 - **ADR-009:** la fecha actual se obtiene de un `Clock` inyectado (`America/Argentina/Buenos_Aires`); las entidades no usan `LocalDate.now()`.
+- **ADR-010:** el cierre de inscripciones (`UC-005`) se incorpora a la barra lateral en `/talleres/cerrar` (`activo = "cerrar"`, extendiendo `ADR-004`), con confirmación transaccional, bloqueo optimista (`ADR-003`/`ADR-008`) y `Clock` inyectado (`ADR-009`).
 
 ## Extensiones elegidas
 
-- Pendiente de definición y desarrollo en la segunda semana (etapa 5 de la consigna).
+- **Cerrar las inscripciones de un taller (`UC-005` / `FR-005`):** permite al bedel cerrar manualmente las inscripciones de un taller abierto antes de su fecha límite de inscripción. El taller cerrado deja de admitir nuevas inscripciones y de ofrecerse en `UC-002`, conservando intactos su cupo y las inscripciones vigentes existentes.
 
 ## Flujo de trabajo con AIUP
 
