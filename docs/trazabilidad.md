@@ -1,6 +1,6 @@
 # Trazabilidad del integrador
 
-**Estado:** corrección en curso; `ejecutar.sh` corregido en la rama `fix/trazabilidad-registros`, pendiente de prueba real y pull request.  
+**Estado:** corrección implementada y probada con una corrida real de OpenCode en la rama `fix/trazabilidad-registros`, pendiente de push y pull request.  
 **Fecha de auditoría:** 2026-12-16  
 **Rama auditada:** `main`  
 **Commit auditado:** `a6d338a`  
@@ -55,8 +55,14 @@ Al 2026-12-16, en la rama `fix/trazabilidad-registros`:
   - con export vacío: terminó con código 1, no creó `.export.json` y dejó el error registrado en el `.txt`.
 - También se probó el parser con un `.export.json` real del repositorio (`registro/032-playwright-test-UC-002.export.json`) en un repositorio temporal: generó 54 líneas de herramientas y no tocó el registro original.
 - `registro/` histórico no fue modificado ni borrado.
+- Se realizó una corrida real con `./ejecutar.sh coverage-check UC-001`:
+  - generó `registro/033-coverage-check-UC-001.txt` con 32 líneas de herramientas y respuesta del agente;
+  - generó `registro/033-coverage-check-UC-001.export.json` válido, con 10 mensajes;
+  - el commit `3526ed1` quedó con `Modelo`, `Sesión`, `Registro` y `Export`;
+  - no modificó código del proyecto;
+  - no modificó ni borró registros históricos.
 
-Pendiente: probar con una corrida real de `opencode` y abrir el pull request.
+Pendiente: push de la rama y pull request.
 
 ---
 
@@ -316,8 +322,8 @@ La corrección se considera terminada cuando:
 | Preservar `registro/` | Verificado: sin modificaciones ni borrados |
 | Documentar brecha | En curso |
 | Endurecer `ejecutar.sh` | Hecho |
-| Probar script corregido | Hecho con export simulado y export real en repositorio temporal |
-| Verificación final | Pendiente: falta prueba real y `./mvnw test` |
+| Probar script corregido | Hecho con export simulado, export real y corrida real de OpenCode (`coverage-check UC-001`) |
+| Verificación final | `./mvnw test` OK; pendiente push y PR |
 | Pull request | Pendiente |
 
 ---
@@ -366,6 +372,7 @@ Pruebas realizadas en `/tmp/opencode/` con un `opencode` simulado:
 - **Caso válido:** generó `.txt` con `[read] ... -> completed` y respuesta, `.export.json` no vacío y commit `/playwright-test UC-001`.
 - **Caso export vacío:** terminó con código 1, no creó `.export.json` y dejó `Export: error - ...` en el `.txt`.
 - **Caso export real:** usando `registro/032-playwright-test-UC-002.export.json`, generó 54 líneas de herramientas, conservó el export y no modificó el registro original.
+- **Corrida real:** `./ejecutar.sh coverage-check UC-001` generó `registro/033-*` con 32 líneas de herramientas, export válido de 10 mensajes y commit `3526ed1`; el árbol quedó limpio y no se modificó ningún registro histórico.
 
-No se agregó ningún registro de prueba al repositorio real.
+No se agregaron registros de prueba artificiales al repositorio real; el único registro nuevo es el de la corrida real de verificación.
 
