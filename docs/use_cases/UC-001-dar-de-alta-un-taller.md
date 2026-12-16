@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Dar de alta un taller con su fecha límite de inscripción para que pueda recibir inscripciones  
 **Trigger:** El bedel decide ofrecer un nuevo taller de extensión  
-**Status:** Draft  
+**Status:** Approved  
 
 **Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
