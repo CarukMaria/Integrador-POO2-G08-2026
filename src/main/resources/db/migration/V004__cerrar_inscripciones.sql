@@ -1,0 +1,1 @@
+ALTER TABLE taller ADD COLUMN inscripciones_cerradas BOOLEAN NOT NULL DEFAULT FALSE;
