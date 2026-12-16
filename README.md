@@ -59,8 +59,7 @@ La fuente de verdad del proyecto es `docs/` en la raíz. La carpeta `referencia/
 - **ADR-006:** la consulta de inscriptos representa la ausencia con `Optional`.
 - **ADR-007:** el estado de inscripción se modela con `EstadoInscripcion`.
 - **ADR-008:** los conflictos de bloqueo optimista se traducen a una excepción de dominio fuera de la transacción.
-
-El uso de `Clock` para aplicar la fecha límite de inscripción se documentará en una ADR cuando se implemente esa etapa.
+- **ADR-009:** la fecha actual se obtiene de un `Clock` inyectado (`America/Argentina/Buenos_Aires`); las entidades no usan `LocalDate.now()`.
 
 ## Extensiones elegidas
 
