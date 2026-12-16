@@ -1,3 +1,10 @@
+# Integrantes del grupo:
+- Amarilla, Aldana Abigail Itatí 
+- Benítez, José Bautista
+- Caruk, María Eugenia
+- Gonzalez, Diego Agustin
+- Ruthlein, Martin Francisco
+
 # Talleres
 
 Aplicación web de gestión de inscripciones a talleres de extensión para el personal de bedelía, desarrollada en el marco del Trabajo Integrador de Programación Orientada a Objetos II (UNaM).
