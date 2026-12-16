@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
@@ -263,7 +262,7 @@ class UC002InscribirUnParticipanteIT {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
         // Simula la carrera que ADR-003 detecta con bloqueo optimista.
-        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller().getId()))
+        doThrow(new edu.unam.talleres.modelo.InscripcionException("El taller cambió y la inscripción no quedó hecha."))
                 .when(servicioInscripciones).inscribir(eq(taller().getId()), anyString(), anyString());
 
         inscribir("Ana Perez", "12345678");

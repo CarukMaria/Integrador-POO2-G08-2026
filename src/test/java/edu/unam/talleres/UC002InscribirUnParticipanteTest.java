@@ -27,7 +27,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -271,7 +270,7 @@ class UC002InscribirUnParticipanteTest {
     void avisaCuandoElTallerCambioDuranteLaConfirmacion() throws Exception {
         Taller taller = tallerAbierto(10);
         // Simula la carrera que ADR-003 detecta con bloqueo optimista.
-        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
+        doThrow(new edu.unam.talleres.modelo.InscripcionException("El taller cambió y la inscripción no quedó hecha."))
                 .when(servicioInscripciones).inscribir(eq(taller.getId()), anyString(), anyString());
 
         mockMvc.perform(post("/inscripciones")
