@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class CancelacionTransaccionalService {
+public class CancelacionTransaccionalService {
 
     private final TallerRepository talleres;
     private final InscripcionRepository inscripciones;
@@ -19,7 +19,7 @@ class CancelacionTransaccionalService {
     }
 
     @Transactional
-    void cancelar(Long inscripcionId) {
+    public void cancelar(Long inscripcionId) {
         Inscripcion inscripcion = inscripcionId == null ? null
                 : inscripciones.findById(inscripcionId).orElse(null);
         if (inscripcion == null) {

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class InscripcionTransaccionalService {
+public class InscripcionTransaccionalService {
 
     private final TallerRepository talleres;
     private final InscripcionRepository inscripciones;
@@ -20,7 +20,7 @@ class InscripcionTransaccionalService {
     }
 
     @Transactional
-    void inscribir(Long tallerId, String nombre, String documento) {
+    public void inscribir(Long tallerId, String nombre, String documento) {
         // UC-002 BR-001: el taller es obligatorio.
         if (tallerId == null) {
             throw new InscripcionException("El taller es obligatorio.");
