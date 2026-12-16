@@ -9,7 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -23,7 +26,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -34,6 +40,18 @@ class UC001DarDeAltaUnTallerTest {
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
     private static final String MENSAJE_ALTA = "Taller dado de alta.";
+
+    private static final String ERROR_ORDEN_FECHAS = "Las fechas no cumplen el orden requerido.";
+
+    private static final Instant INSTANTE = Instant.parse("2026-12-16T15:00:00Z");
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
+
+    private static final LocalDate INICIO = HOY.plusDays(7);
+
+    private static final LocalDate LIMITE = HOY.plusDays(5);
 
     @Autowired
     private MockMvc mockMvc;
@@ -60,10 +78,6 @@ class UC001DarDeAltaUnTallerTest {
         return fecha.format(FORMATO);
     }
 
-    private static LocalDate manana() {
-        return LocalDate.now().plusDays(1);
-    }
-
     @Test
     @UseCase(id = "UC-001")
     void muestraElFormularioDeAlta() throws Exception {
@@ -78,7 +92,8 @@ class UC001DarDeAltaUnTallerTest {
     void daDeAltaElTallerAbierto() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "  Taller de huerta  ")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "10"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/talleres/nuevo"))
@@ -87,13 +102,15 @@ class UC001DarDeAltaUnTallerTest {
         assertEquals(1, talleres.count());
         Taller taller = talleres.findAll().get(0);
         assertEquals("Taller de huerta", taller.getNombre());
-        // La fecha y el cupo se verifican contra la fila persistida.
-        assertEquals(manana(), jdbc.queryForObject(
-                "select fecha from taller where id = ?", LocalDate.class, taller.getId()));
+        assertEquals(INICIO, jdbc.queryForObject(
+                "select fecha_inicio from taller where id = ?", LocalDate.class, taller.getId()));
+        assertEquals(LIMITE, jdbc.queryForObject(
+                "select fecha_limite_inscripcion from taller where id = ?", LocalDate.class, taller.getId()));
+        assertEquals(HOY, jdbc.queryForObject(
+                "select fecha_alta from taller where id = ?", LocalDate.class, taller.getId()));
         assertEquals(10, jdbc.queryForObject(
                 "select cupo from taller where id = ?", Integer.class, taller.getId()));
 
-        // BR-003: el taller queda abierto y puede recibir inscripciones.
         assertEquals(List.of(new TallerOpcion(taller.getId(), "Taller de huerta")),
                 servicioInscripciones.talleres());
 
@@ -106,12 +123,13 @@ class UC001DarDeAltaUnTallerTest {
     void rechazaNombreEnBlancoSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "   ")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("   ", fecha(manana()), "10",
+                        FormularioAltaTaller.conError("   ", fecha(INICIO), fecha(LIMITE), "10",
                                 "El nombre es obligatorio.")));
 
         assertEquals(0, talleres.count());
@@ -122,12 +140,13 @@ class UC001DarDeAltaUnTallerTest {
     void rechazaNombreFaltanteSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("", fecha(manana()), "10",
+                        FormularioAltaTaller.conError("", fecha(INICIO), fecha(LIMITE), "10",
                                 "El nombre es obligatorio.")));
 
         assertEquals(0, talleres.count());
@@ -135,15 +154,16 @@ class UC001DarDeAltaUnTallerTest {
 
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
-    void rechazaFechaConFormatoInvalidoSinPerderLosDatos() throws Exception {
+    void rechazaFechaDeInicioConFormatoInvalidoSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", "32/13/2026")
+                .param("fechaInicio", "32/13/2026")
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", "32/13/2026", "10",
+                        FormularioAltaTaller.conError("Taller de huerta", "32/13/2026", fecha(LIMITE), "10",
                                 "La fecha se carga con formato dd/mm/aaaa.")));
 
         assertEquals(0, talleres.count());
@@ -151,15 +171,16 @@ class UC001DarDeAltaUnTallerTest {
 
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
-    void rechazaFechaFaltanteSinPerderLosDatos() throws Exception {
+    void rechazaFechaDeInicioFaltanteSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", "")
+                .param("fechaInicio", "")
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", "", "10",
+                        FormularioAltaTaller.conError("Taller de huerta", "", fecha(LIMITE), "10",
                                 "La fecha se carga con formato dd/mm/aaaa.")));
 
         assertEquals(0, talleres.count());
@@ -167,120 +188,142 @@ class UC001DarDeAltaUnTallerTest {
 
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
-    void rechazaFechaDeHoySinPerderLosDatos() throws Exception {
+    void rechazaFechaLimiteDeInscripcionConFormatoInvalidoSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", fecha(LocalDate.now()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", "32/13/2026")
                 .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", fecha(LocalDate.now()), "10",
-                                "La fecha debe ser posterior a la fecha actual.")));
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), "32/13/2026", "10",
+                                "La fecha se carga con formato dd/mm/aaaa.")));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
-    void rechazaFechaPasadaSinPerderLosDatos() throws Exception {
-        String ayer = fecha(LocalDate.now().minusDays(1));
-
+    @UseCase(id = "UC-001", scenario = "A2: Fechas fuera de orden", businessRules = "BR-003")
+    void rechazaFechaLimiteIgualAFechaDeAltaSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", ayer)
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(HOY))
                 .param("cupo", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", ayer, "10",
-                                "La fecha debe ser posterior a la fecha actual.")));
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), fecha(HOY), "10",
+                                ERROR_ORDEN_FECHAS)));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-002")
+    @UseCase(id = "UC-001", scenario = "A2: Fechas fuera de orden", businessRules = "BR-003")
+    void rechazaFechaLimitePosteriorAFechaDeInicioSinPerderLosDatos() throws Exception {
+        mockMvc.perform(post("/talleres")
+                .param("nombre", "Taller de huerta")
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(INICIO.plusDays(1)))
+                .param("cupo", "10"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("alta/formulario"))
+                .andExpect(model().attribute("formulario",
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO),
+                                fecha(INICIO.plusDays(1)), "10", ERROR_ORDEN_FECHAS)));
+
+        assertEquals(0, talleres.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-004")
     void rechazaCupoFaltanteSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", fecha(manana()), "",
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), fecha(LIMITE), "",
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-002")
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-004")
     void rechazaCupoNoNumericoSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "diez"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", fecha(manana()), "diez",
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), fecha(LIMITE), "diez",
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-002")
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-004")
     void rechazaCupoCeroSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "0"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", fecha(manana()), "0",
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), fecha(LIMITE), "0",
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-002")
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-004")
     void rechazaCupoNegativoSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "-5"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", fecha(manana()), "-5",
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), fecha(LIMITE), "-5",
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-002")
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-004")
     void rechazaCupoMayorACienSinPerderLosDatos() throws Exception {
         mockMvc.perform(post("/talleres")
                 .param("nombre", "Taller de huerta")
-                .param("fecha", fecha(manana()))
+                .param("fechaInicio", fecha(INICIO))
+                .param("fechaLimiteInscripcion", fecha(LIMITE))
                 .param("cupo", "101"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("alta/formulario"))
                 .andExpect(model().attribute("formulario",
-                        FormularioAltaTaller.conError("Taller de huerta", fecha(manana()), "101",
+                        FormularioAltaTaller.conError("Taller de huerta", fecha(INICIO), fecha(LIMITE), "101",
                                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")));
 
         assertEquals(0, talleres.count());
     }
 
     @Test
-    @UseCase(id = "UC-001", scenario = "A2: El bedel abandona el alta")
+    @UseCase(id = "UC-001", scenario = "A3: El bedel abandona el alta")
     void abandonarElAltaNoCreaNingunTaller() throws Exception {
         mockMvc.perform(get("/talleres/nuevo"))
                 .andExpect(status().isOk())
@@ -292,9 +335,18 @@ class UC001DarDeAltaUnTallerTest {
 
         assertEquals(0, talleres.count());
 
-        // Al volver, el formulario está vacío: los datos ingresados se descartaron.
         mockMvc.perform(get("/talleres/nuevo"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("formulario", FormularioAltaTaller.vacio()));
+    }
+
+    @TestConfiguration
+    static class RelojFijo {
+
+        @Bean
+        @Primary
+        Clock relojFijo() {
+            return Clock.fixed(INSTANTE, ZONA);
+        }
     }
 }

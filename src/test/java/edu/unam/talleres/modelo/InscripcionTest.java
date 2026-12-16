@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 
 class InscripcionTest {
 
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
+
     private static Taller taller() {
-        return new Taller("Taller", LocalDate.now().plusDays(1), 10);
+        return new Taller("Taller", HOY.plusDays(7), HOY.plusDays(5), HOY, 10);
     }
 
     @Test

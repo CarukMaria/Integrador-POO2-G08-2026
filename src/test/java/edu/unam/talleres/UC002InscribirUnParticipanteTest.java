@@ -1,18 +1,23 @@
 package edu.unam.talleres;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import edu.unam.talleres.dto.FormularioInscripcion;
@@ -25,7 +30,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,6 +45,20 @@ class UC002InscribirUnParticipanteTest {
     private static final String MENSAJE_INSCRIPCION = "Participante inscripto.";
 
     private static final String NOMBRE_TALLER = "Taller de huerta";
+
+    private static final String SIN_TALLERES = "No hay talleres con inscripción abierta.";
+
+    private static final String INSCRIPCION_CERRADA = "La inscripción del taller ya cerró.";
+
+    private static final Instant INSTANTE = Instant.parse("2026-12-16T15:00:00Z");
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
+
+    private static final LocalDate INICIO = HOY.plusDays(7);
+
+    private static final LocalDate LIMITE = HOY.plusDays(5);
 
     @Autowired
     private MockMvc mockMvc;
@@ -60,7 +82,11 @@ class UC002InscribirUnParticipanteTest {
     }
 
     private Taller tallerAbierto(int cupo) {
-        return talleres.save(new Taller(NOMBRE_TALLER, LocalDate.now().plusDays(1), cupo));
+        return talleres.save(new Taller(NOMBRE_TALLER, INICIO, LIMITE, HOY, cupo));
+    }
+
+    private Taller tallerCerrado(int cupo) {
+        return talleres.save(new Taller(NOMBRE_TALLER, INICIO, HOY.minusDays(1), HOY.minusDays(2), cupo));
     }
 
     private TallerOpcion opcion(Taller taller) {
@@ -82,6 +108,19 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A1: No hay talleres con inscripción abierta")
+    void avisaCuandoNoHayTalleresConInscripcionAbierta() throws Exception {
+        tallerCerrado(10);
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario", new FormularioInscripcion(
+                        List.of(), "", "", "", null, null)))
+                .andExpect(content().string(containsString(SIN_TALLERES)));
+    }
+
+    @Test
     @UseCase(id = "UC-002")
     void muestraElFormularioConLosTalleresDisponibles() throws Exception {
         Taller taller = tallerAbierto(10);
@@ -94,7 +133,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", businessRules = "BR-004")
+    @UseCase(id = "UC-002", businessRules = "BR-005")
     void inscribeAlParticipanteEnEstadoVigente() throws Exception {
         Taller taller = tallerAbierto(10);
 
@@ -107,19 +146,17 @@ class UC002InscribirUnParticipanteTest {
                 .andExpect(flash().attribute("mensaje", MENSAJE_INSCRIPCION));
 
         assertEquals(1, inscripciones.count());
-        // Los datos se guardan sin espacios y la inscripción nace vigente (BR-004).
         assertEquals("Ana Perez", jdbc.queryForObject(
                 "select nombre from inscripcion where taller_id = ?", String.class, taller.getId()));
         assertEquals("12345678", jdbc.queryForObject(
                 "select documento from inscripcion where taller_id = ?", String.class, taller.getId()));
         assertEquals("VIGENTE", jdbc.queryForObject(
                 "select estado from inscripcion where taller_id = ?", String.class, taller.getId()));
-        // El taller tiene un lugar disponible menos.
         assertEquals(1, vigentes(taller));
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
     void rechazaNombreEnBlancoSinPerderLosDatos() throws Exception {
         Taller taller = tallerAbierto(10);
 
@@ -137,7 +174,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
     void rechazaDocumentoEnBlancoSinPerderLosDatos() throws Exception {
         Taller taller = tallerAbierto(10);
 
@@ -155,7 +192,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
     void rechazaTallerFaltanteSinPerderLosDatos() throws Exception {
         Taller taller = tallerAbierto(10);
 
@@ -172,7 +209,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
     void rechazaTallerInexistenteSinPerderLosDatos() throws Exception {
         Taller taller = tallerAbierto(10);
 
@@ -190,7 +227,25 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = "BR-002")
+    @UseCase(id = "UC-002", scenario = "A4: La inscripción del taller ya cerró", businessRules = "BR-002")
+    void rechazaLaInscripcionCuandoCerroElPlazo() throws Exception {
+        Taller taller = tallerCerrado(10);
+
+        mockMvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Perez")
+                .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario", new FormularioInscripcion(
+                        List.of(), taller.getId().toString(), "Ana Perez", "12345678",
+                        INSCRIPCION_CERRADA, null)));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A5: Cupo completo", businessRules = "BR-003")
     void rechazaLaInscripcionCuandoElCupoEstaCompleto() throws Exception {
         Taller taller = tallerAbierto(1);
         inscribirVigente(taller, "Ana Perez", "11111111");
@@ -205,7 +260,6 @@ class UC002InscribirUnParticipanteTest {
                         List.of(opcion(taller)), taller.getId().toString(), "Beto Gomez", "22222222",
                         "El taller ya no tiene lugar.", null)));
 
-        // No se crea una inscripción y la vigente existente no se modifica.
         assertEquals(1, inscripciones.count());
         assertEquals("Ana Perez", jdbc.queryForObject(
                 "select nombre from inscripcion where taller_id = ?", String.class, taller.getId()));
@@ -213,7 +267,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = "BR-002")
+    @UseCase(id = "UC-002", scenario = "A5: Cupo completo", businessRules = "BR-003")
     void laInscripcionCanceladaLiberaUnLugarDelCupo() throws Exception {
         Taller taller = tallerAbierto(1);
         inscribirCancelada(taller, "Ana Perez", "11111111");
@@ -229,7 +283,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto", businessRules = "BR-003")
+    @UseCase(id = "UC-002", scenario = "A6: Documento ya inscripto", businessRules = "BR-004")
     void rechazaElDocumentoYaInscripto() throws Exception {
         Taller taller = tallerAbierto(10);
         inscribirVigente(taller, "Ana Perez", "12345678");
@@ -249,7 +303,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto", businessRules = "BR-003")
+    @UseCase(id = "UC-002", scenario = "A6: Documento ya inscripto", businessRules = "BR-004")
     void permiteReinscribirUnDocumentoCuyaInscripcionFueCancelada() throws Exception {
         Taller taller = tallerAbierto(10);
         inscribirCancelada(taller, "Ana Perez", "12345678");
@@ -266,10 +320,9 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación")
+    @UseCase(id = "UC-002", scenario = "A7: El taller cambió durante la confirmación")
     void avisaCuandoElTallerCambioDuranteLaConfirmacion() throws Exception {
         Taller taller = tallerAbierto(10);
-        // Simula la carrera que ADR-003 detecta con bloqueo optimista.
         doThrow(new edu.unam.talleres.modelo.InscripcionException("El taller cambió y la inscripción no quedó hecha."))
                 .when(servicioInscripciones).inscribir(eq(taller.getId()), anyString(), anyString());
 
@@ -287,7 +340,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
+    @UseCase(id = "UC-002", scenario = "A3: El bedel abandona la inscripción")
     void abandonarLaInscripcionNoCreaNingunRegistro() throws Exception {
         Taller taller = tallerAbierto(10);
 
@@ -301,11 +354,20 @@ class UC002InscribirUnParticipanteTest {
 
         assertEquals(0, inscripciones.count());
 
-        // Al volver, el formulario está vacío: los datos ingresados se descartaron.
         mockMvc.perform(get("/inscripciones/nueva"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("inscribir/formulario"))
                 .andExpect(model().attribute("formulario", new FormularioInscripcion(
                         List.of(opcion(taller)), "", "", "", null, null)));
+    }
+
+    @TestConfiguration
+    static class RelojFijo {
+
+        @Bean
+        @Primary
+        Clock relojFijo() {
+            return Clock.fixed(INSTANTE, ZONA);
+        }
     }
 }

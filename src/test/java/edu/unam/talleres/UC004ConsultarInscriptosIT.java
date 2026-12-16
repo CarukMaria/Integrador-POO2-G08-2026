@@ -3,7 +3,10 @@ package edu.unam.talleres;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 import com.microsoft.playwright.Browser;
@@ -22,7 +25,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 
 /**
  * Prueba de navegador de UC-004: el flujo principal y cada flujo alternativo
@@ -32,6 +38,12 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 class UC004ConsultarInscriptosIT {
 
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/uuuu");
+
+    private static final Instant INSTANTE = Instant.parse("2026-12-16T15:00:00Z");
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
 
     private static final String MENSAJE_ALTA = "Taller dado de alta.";
 
@@ -111,7 +123,8 @@ class UC004ConsultarInscriptosIT {
                 new Page.GetByRoleOptions().setName("Dar de alta un taller"))).isVisible();
 
         pagina.getByLabel("Nombre").fill(nombre);
-        pagina.getByLabel("Fecha").fill(LocalDate.now().plusDays(7).format(FORMATO));
+        pagina.getByLabel("Fecha de inicio del taller").fill(HOY.plusDays(7).format(FORMATO));
+        pagina.getByLabel("Fecha límite de inscripción").fill(HOY.plusDays(5).format(FORMATO));
         pagina.getByLabel("Cupo").fill(String.valueOf(cupo));
         pagina.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Dar de alta")).click();
@@ -274,5 +287,15 @@ class UC004ConsultarInscriptosIT {
         assertThat(pagina.getByRole(AriaRole.TABLE)).hasCount(0);
         assertThat(pagina.getByText("Ana Perez")).isHidden();
         assertEquals(1, inscripciones.count());
+    }
+
+    @TestConfiguration
+    static class RelojFijo {
+
+        @Bean
+        @Primary
+        Clock relojFijo() {
+            return Clock.fixed(INSTANTE, ZONA);
+        }
     }
 }

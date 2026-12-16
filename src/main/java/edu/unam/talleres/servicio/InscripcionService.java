@@ -1,5 +1,7 @@
 package edu.unam.talleres.servicio;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
@@ -14,15 +16,19 @@ public class InscripcionService {
 
     private final TallerRepository talleres;
     private final InscripcionTransaccionalService transaccional;
+    private final Clock clock;
 
-    public InscripcionService(TallerRepository talleres, InscripcionTransaccionalService transaccional) {
+    public InscripcionService(TallerRepository talleres, InscripcionTransaccionalService transaccional, Clock clock) {
         this.talleres = talleres;
         this.transaccional = transaccional;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> talleres() {
+        LocalDate fechaActual = LocalDate.now(clock);
         return talleres.findAllByOrderByIdAsc().stream()
+                .filter(taller -> taller.inscripcionAbierta(fechaActual))
                 .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
                 .toList();
     }

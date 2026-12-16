@@ -51,7 +51,7 @@ public class Inscripcion {
         this.taller = taller;
         this.nombre = nombre.strip();
         this.documento = documento.strip();
-        // UC-002 BR-004: la inscripción nace vigente.
+        // UC-002 BR-005: la inscripción nace vigente.
         this.estado = EstadoInscripcion.VIGENTE;
     }
 

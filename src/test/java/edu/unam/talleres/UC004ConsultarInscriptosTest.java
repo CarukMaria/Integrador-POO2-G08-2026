@@ -35,6 +35,8 @@ class UC004ConsultarInscriptosTest {
 
     private static final String MENSAJE_SIN_INSCRIPTOS = "El taller no tiene inscriptos vigentes.";
 
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -54,7 +56,7 @@ class UC004ConsultarInscriptosTest {
     }
 
     private Taller tallerAbierto(String nombre) {
-        return talleres.save(new Taller(nombre, LocalDate.now().plusDays(1), 10));
+        return talleres.save(new Taller(nombre, HOY.plusDays(7), HOY.plusDays(5), HOY, 10));
     }
 
     private void inscribirVigente(Taller taller, String nombre, String documento) {

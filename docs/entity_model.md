@@ -9,15 +9,19 @@ erDiagram
 
 ### TALLER
 
-Actividad de extensión con nombre, fecha y cupo que recibe inscripciones.
+Actividad de extensión con nombre, fechas y cupo que recibe inscripciones.
 
 | Attribute | Description | Data Type | Length/Precision | Validation Rules |
 |-----------|-------------|-----------|------------------|------------------|
 | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |
 | nombre | Nombre del taller | String | 100 | Not Null |
-| fecha | Fecha del taller | Date | - | Not Null |
+| fecha_inicio | Fecha de inicio del taller | Date | - | Not Null |
+| fecha_limite_inscripcion | Última fecha para inscribirse, inclusive | Date | - | Not Null |
+| fecha_alta | Fecha en que se dio de alta el taller | Date | - | Not Null |
 | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |
 | version | Versión para bloqueo optimista | Long | 19 | Not Null |
+
+**Constraints:** La fecha de alta es anterior a la fecha límite de inscripción y la fecha límite de inscripción no es posterior a la fecha de inicio del taller.
 
 ### INSCRIPCION
 

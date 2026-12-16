@@ -1,5 +1,8 @@
 package edu.unam.talleres.servicio;
 
+import java.time.Clock;
+import java.time.LocalDate;
+
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.modelo.Taller;
@@ -13,10 +16,12 @@ public class InscripcionTransaccionalService {
 
     private final TallerRepository talleres;
     private final InscripcionRepository inscripciones;
+    private final Clock clock;
 
-    InscripcionTransaccionalService(TallerRepository talleres, InscripcionRepository inscripciones) {
+    InscripcionTransaccionalService(TallerRepository talleres, InscripcionRepository inscripciones, Clock clock) {
         this.talleres = talleres;
         this.inscripciones = inscripciones;
+        this.clock = clock;
     }
 
     @Transactional
@@ -31,6 +36,7 @@ public class InscripcionTransaccionalService {
         long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
         boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
                 .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, EstadoInscripcion.VIGENTE);
-        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+        LocalDate fechaActual = LocalDate.now(clock);
+        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado, fechaActual));
     }
 }
