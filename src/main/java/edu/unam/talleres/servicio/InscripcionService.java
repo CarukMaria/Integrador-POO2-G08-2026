@@ -37,7 +37,7 @@ public class InscripcionService {
         try {
             transaccional.inscribir(tallerId, nombre, documento);
         } catch (ObjectOptimisticLockingFailureException ex) {
-            // UC-002 A4: el taller cambió durante la confirmación.
+            // UC-002 A7: el taller cambió durante la confirmación.
             throw new InscripcionException("El taller cambió y la inscripción no quedó hecha.", ex);
         }
     }
