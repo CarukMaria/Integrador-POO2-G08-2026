@@ -82,4 +82,4 @@ El cupo es un número entero mayor que cero y menor o igual a cien.
 
 ### BR-005: El taller nace con inscripción abierta
 
-Todo taller dado de alta queda con inscripción abierta porque su fecha límite de inscripción es posterior a la fecha de alta, y puede recibir inscripciones hasta esa fecha, inclusive.
+Todo taller dado de alta queda con inscripción abierta porque su fecha límite de inscripción es posterior a la fecha de alta y el bedel no lo cerró manualmente, y puede recibir inscripciones hasta esa fecha, inclusive.

@@ -52,10 +52,10 @@
 
 ### A4: La inscripción del taller ya cerró
 
-**Trigger:** La fecha límite de inscripción del taller ya pasó al confirmar (step 5)  
+**Trigger:** El taller no tiene inscripción abierta al confirmar: ya pasó su fecha límite de inscripción o el bedel cerró manualmente sus inscripciones (step 5)  
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que la inscripción del taller ya cerró.
+1. El sistema muestra un mensaje en español que indica que la inscripción del taller está cerrada.
 2. Use case ends.
 
 ### A5: Cupo completo
@@ -102,7 +102,7 @@ El taller, el nombre y el documento son obligatorios para inscribir un participa
 
 ### BR-002: Inscripción abierta
 
-Solo se ofrecen talleres con inscripción abierta: la fecha actual es menor o igual a la fecha límite de inscripción del taller. La inscripción se permite hasta la fecha límite de inscripción, inclusive.
+Solo se ofrecen talleres con inscripción abierta: la fecha actual es menor o igual a la fecha límite de inscripción del taller y el bedel no cerró manualmente sus inscripciones. La inscripción se permite hasta la fecha límite de inscripción, inclusive.
 
 ### BR-003: Cupo
 
