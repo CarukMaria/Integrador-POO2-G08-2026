@@ -41,6 +41,22 @@ class InscripcionTest {
         assertThrows(InscripcionException.class, () -> new Inscripcion(taller(), "Ana", "   "));
     }
 
+    // UC-002 BR-001: el nombre admite hasta cien caracteres y el documento hasta nueve.
+    @Test
+    void aceptaNombreDeCienCaracteresYDocumentoDeNueve() {
+        assertDoesNotThrow(() -> new Inscripcion(taller(), "a".repeat(100), "123456789"));
+    }
+
+    @Test
+    void rechazaNombreDeMasDeCienCaracteres() {
+        assertThrows(InscripcionException.class, () -> new Inscripcion(taller(), "a".repeat(101), "12345678"));
+    }
+
+    @Test
+    void rechazaDocumentoDeMasDeNueveCaracteres() {
+        assertThrows(InscripcionException.class, () -> new Inscripcion(taller(), "Ana", "1234567890"));
+    }
+
     @Test
     void guardaDatosSinEspacios() {
         Taller taller = taller();

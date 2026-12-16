@@ -227,6 +227,101 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
+    void rechazaNombreDeMasDeCienCaracteresSinPerderLosDatos() throws Exception {
+        Taller taller = tallerAbierto(10);
+        String nombre = "a".repeat(101);
+
+        mockMvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", nombre)
+                .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario", new FormularioInscripcion(
+                        List.of(opcion(taller)), taller.getId().toString(), nombre, "12345678",
+                        "El nombre admite hasta cien caracteres.", null)));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
+    void rechazaDocumentoDeMasDeNueveCaracteresSinPerderLosDatos() throws Exception {
+        Taller taller = tallerAbierto(10);
+        String documento = "1234567890";
+
+        mockMvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Perez")
+                .param("documento", documento))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario", new FormularioInscripcion(
+                        List.of(opcion(taller)), taller.getId().toString(), "Ana Perez", documento,
+                        "El documento admite hasta nueve caracteres.", null)));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = "BR-001")
+    void aceptaElNombreDeCienCaracteresYElDocumentoDeNueve() throws Exception {
+        Taller taller = tallerAbierto(10);
+        String nombre = "a".repeat(100);
+
+        mockMvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", nombre)
+                .param("documento", "123456789"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"))
+                .andExpect(flash().attribute("mensaje", MENSAJE_INSCRIPCION));
+
+        assertEquals(1, vigentes(taller));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A4: La inscripción del taller ya cerró", businessRules = "BR-002")
+    void rechazaLaInscripcionCuandoElBedelCerroLasInscripciones() throws Exception {
+        Taller taller = tallerAbierto(10);
+        taller.cerrarInscripciones(HOY);
+        talleres.save(taller);
+
+        mockMvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Perez")
+                .param("documento", "12345678"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(model().attribute("formulario", new FormularioInscripcion(
+                        List.of(), taller.getId().toString(), "Ana Perez", "12345678",
+                        INSCRIPCION_CERRADA, null)));
+
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = "BR-002")
+    void permiteInscribirHastaLaFechaLimiteInclusive() throws Exception {
+        Taller taller = talleres.save(new Taller(NOMBRE_TALLER, HOY.plusDays(1), HOY, HOY.minusDays(1), 10));
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("formulario", new FormularioInscripcion(
+                        List.of(opcion(taller)), "", "", "", null, null)));
+
+        mockMvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Perez")
+                .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(1, vigentes(taller));
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A4: La inscripción del taller ya cerró", businessRules = "BR-002")
     void rechazaLaInscripcionCuandoCerroElPlazo() throws Exception {
         Taller taller = tallerCerrado(10);
