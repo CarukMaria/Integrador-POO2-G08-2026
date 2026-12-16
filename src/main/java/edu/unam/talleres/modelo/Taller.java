@@ -32,6 +32,9 @@ public class Taller {
 
     private int cupo;
 
+    @Column(nullable = false)
+    private boolean inscripcionesCerradas;
+
     @Version
     private long version;
 
@@ -65,6 +68,8 @@ public class Taller {
         this.fechaLimiteInscripcion = fechaLimiteInscripcion;
         this.fechaAlta = fechaAlta;
         this.cupo = cupo;
+        // UC-005 BR-001: el taller nace con inscripción abierta.
+        this.inscripcionesCerradas = false;
     }
 
     public Long getId() {
@@ -87,9 +92,32 @@ public class Taller {
         return fechaAlta;
     }
 
+    public int getCupo() {
+        return cupo;
+    }
+
+    public boolean isInscripcionesCerradas() {
+        return inscripcionesCerradas;
+    }
+
+    public boolean getInscripcionesCerradas() {
+        return inscripcionesCerradas;
+    }
+
     // UC-002 BR-002: solo se ofrecen talleres con inscripción abierta hasta la fecha límite, inclusive.
+    // UC-005 BR-001: tampoco está abierto si el bedel cerró manualmente sus inscripciones.
     public boolean inscripcionAbierta(LocalDate fechaActual) {
-        return !fechaActual.isAfter(fechaLimiteInscripcion);
+        return !inscripcionesCerradas && !fechaActual.isAfter(fechaLimiteInscripcion);
+    }
+
+    public void cerrarInscripciones(LocalDate fechaActual) {
+        // UC-005 BR-001: solo se pueden cerrar los talleres que tienen inscripción abierta.
+        if (!inscripcionAbierta(fechaActual)) {
+            throw new TallerException("La inscripción del taller ya está cerrada.");
+        }
+        // UC-005 BR-002: al cerrar las inscripciones, el taller deja de admitir nuevas inscripciones.
+        this.inscripcionesCerradas = true;
+        // UC-005 BR-003: el cierre no cancela ni modifica las inscripciones existentes ni el cupo.
     }
 
     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado, LocalDate fechaActual) {
