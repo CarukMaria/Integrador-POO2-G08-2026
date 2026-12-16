@@ -10,7 +10,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import edu.unam.talleres.dto.FormularioCancelacion;
@@ -25,7 +28,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -38,6 +44,12 @@ class UC003CancelarUnaInscripcionTest {
     private static final String MENSAJE_CANCELACION = "Inscripción cancelada.";
 
     private static final String ERROR_NO_VIGENTE = "La inscripción ya no está vigente.";
+
+    private static final Instant INSTANTE = Instant.parse("2026-12-16T15:00:00Z");
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
 
     @Autowired
     private MockMvc mockMvc;
@@ -61,7 +73,7 @@ class UC003CancelarUnaInscripcionTest {
     }
 
     private Taller tallerAbierto(int cupo) {
-        return talleres.save(new Taller(NOMBRE_TALLER, LocalDate.now().plusDays(1), cupo));
+        return talleres.save(new Taller(NOMBRE_TALLER, HOY.plusDays(7), HOY.plusDays(5), HOY, cupo));
     }
 
     private Long inscribirVigente(Taller taller, String nombre, String documento) {
@@ -216,5 +228,15 @@ class UC003CancelarUnaInscripcionTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("formulario", new FormularioCancelacion(
                         List.of(opcion(vigente, taller, "Ana Perez", "12345678")), "", null, null)));
+    }
+
+    @TestConfiguration
+    static class RelojFijo {
+
+        @Bean
+        @Primary
+        Clock relojFijo() {
+            return Clock.fixed(INSTANTE, ZONA);
+        }
     }
 }

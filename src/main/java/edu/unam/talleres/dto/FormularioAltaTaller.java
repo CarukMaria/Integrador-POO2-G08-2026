@@ -1,12 +1,14 @@
 package edu.unam.talleres.dto;
 
-public record FormularioAltaTaller(String nombre, String fecha, String cupo, String error, String mensaje) {
+public record FormularioAltaTaller(String nombre, String fechaInicio, String fechaLimiteInscripcion,
+        String cupo, String error, String mensaje) {
 
     public static FormularioAltaTaller vacio() {
-        return new FormularioAltaTaller("", "", "", null, null);
+        return new FormularioAltaTaller("", "", "", "", null, null);
     }
 
-    public static FormularioAltaTaller conError(String nombre, String fecha, String cupo, String error) {
-        return new FormularioAltaTaller(nombre, fecha, cupo, error, null);
+    public static FormularioAltaTaller conError(String nombre, String fechaInicio,
+            String fechaLimiteInscripcion, String cupo, String error) {
+        return new FormularioAltaTaller(nombre, fechaInicio, fechaLimiteInscripcion, cupo, error, null);
     }
 }

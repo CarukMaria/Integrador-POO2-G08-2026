@@ -11,6 +11,9 @@
         <p class="alert alert-danger">${formulario.error()}</p>
         @endif
 
+        @if(formulario.sinTalleres())
+        <p class="alert alert-warning">No hay talleres con inscripción abierta.</p>
+        @else
         <form method="post" action="/inscripciones">
             <div class="mb-3">
                 <label class="form-label" for="tallerId">Taller</label>
@@ -34,6 +37,7 @@
             </div>
             <button class="btn btn-primary" type="submit">Inscribir</button>
         </form>
+        @endif
         `,
         activo = "inscribir"
 )

@@ -34,23 +34,34 @@ public class TallerController {
         Object mensaje = model.getAttribute("mensaje");
         FormularioAltaTaller formulario = FormularioAltaTaller.vacio();
         if (mensaje != null) {
-            formulario = new FormularioAltaTaller("", "", "", null, mensaje.toString());
+            formulario = new FormularioAltaTaller("", "", "", "", null, mensaje.toString());
         }
         model.addAttribute("formulario", formulario);
         return "alta/formulario";
     }
 
     @PostMapping
-    public String confirmar(@RequestParam String nombre, @RequestParam String fecha,
-            @RequestParam String cupo, Model model, RedirectAttributes redirect) {
+    public String confirmar(@RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String fechaInicio,
+            @RequestParam(required = false) String fechaLimiteInscripcion,
+            @RequestParam(required = false) String cupo, Model model, RedirectAttributes redirect) {
+        String nombreEnviado = texto(nombre);
+        String inicioEnviado = texto(fechaInicio);
+        String limiteEnviado = texto(fechaLimiteInscripcion);
+        String cupoEnviado = texto(cupo);
         try {
-            talleres.darDeAlta(nombre, fecha(fecha), cupo(cupo));
+            talleres.darDeAlta(nombreEnviado, fecha(inicioEnviado), fecha(limiteEnviado), cupo(cupoEnviado));
             redirect.addFlashAttribute("mensaje", "Taller dado de alta.");
             return "redirect:/talleres/nuevo";
         } catch (TallerException ex) {
-            model.addAttribute("formulario", FormularioAltaTaller.conError(nombre, fecha, cupo, ex.getMessage()));
+            model.addAttribute("formulario", FormularioAltaTaller.conError(nombreEnviado, inicioEnviado,
+                    limiteEnviado, cupoEnviado, ex.getMessage()));
             return "alta/formulario";
         }
+    }
+
+    private String texto(String valor) {
+        return valor == null ? "" : valor;
     }
 
     private LocalDate fecha(String texto) {

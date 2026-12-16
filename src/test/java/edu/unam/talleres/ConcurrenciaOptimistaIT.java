@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
@@ -32,11 +35,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 @SpringBootTest
 @Import(ConcurrenciaOptimistaIT.SincronizadorConfig.class)
 class ConcurrenciaOptimistaIT {
+
+    private static final Instant INSTANTE = Instant.parse("2026-12-16T15:00:00Z");
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
 
     @Autowired
     private InscripcionService inscripciones;
@@ -67,7 +77,7 @@ class ConcurrenciaOptimistaIT {
 
     @Test
     void traduceElConflictoRealDeDosInscripcionesSimultaneas() throws Exception {
-        Taller taller = talleres.save(new Taller("Taller de huerta", LocalDate.now().plusDays(1), 2));
+        Taller taller = talleres.save(new Taller("Taller de huerta", HOY.plusDays(7), HOY.plusDays(5), HOY, 2));
         barreraLectura.set(new CyclicBarrier(2));
 
         List<ResultadoOperacion> resultados = ejecutarEnParalelo(
@@ -88,7 +98,7 @@ class ConcurrenciaOptimistaIT {
 
     @Test
     void traduceElConflictoRealDeDosCancelacionesSimultaneas() throws Exception {
-        Taller taller = talleres.save(new Taller("Taller de huerta", LocalDate.now().plusDays(1), 2));
+        Taller taller = talleres.save(new Taller("Taller de huerta", HOY.plusDays(7), HOY.plusDays(5), HOY, 2));
         inscripciones.inscribir(taller.getId(), "Ana Perez", "11111111");
         Inscripcion vigente = repositorioInscripciones
                 .findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE)
@@ -137,6 +147,12 @@ class ConcurrenciaOptimistaIT {
 
     @TestConfiguration
     static class SincronizadorConfig {
+
+        @Bean
+        @Primary
+        Clock relojFijo() {
+            return Clock.fixed(INSTANTE, ZONA);
+        }
 
         @Bean
         AtomicReference<CyclicBarrier> barreraLectura() {

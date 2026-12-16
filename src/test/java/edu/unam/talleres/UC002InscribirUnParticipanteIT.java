@@ -6,7 +6,10 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 import com.microsoft.playwright.Browser;
@@ -28,13 +31,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-/**
- * Prueba de navegador de UC-002: el flujo principal y cada flujo alternativo
- * visible en la pantalla de inscripción de un participante.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class UC002InscribirUnParticipanteIT {
 
@@ -46,6 +48,8 @@ class UC002InscribirUnParticipanteIT {
 
     private static final String NOMBRE_TALLER = "Taller de huerta";
 
+    private static final String SIN_TALLERES = "No hay talleres con inscripción abierta.";
+
     private static final String ERROR_NOMBRE = "El nombre es obligatorio.";
 
     private static final String ERROR_DOCUMENTO = "El documento es obligatorio.";
@@ -55,6 +59,16 @@ class UC002InscribirUnParticipanteIT {
     private static final String ERROR_DUPLICADO = "La persona ya está inscripta en el taller.";
 
     private static final String ERROR_TALLER_CAMBIADO = "El taller cambió y la inscripción no quedó hecha.";
+
+    private static final Instant INSTANTE = Instant.parse("2026-12-16T15:00:00Z");
+
+    private static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
+
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 16);
+
+    private static final LocalDate INICIO = HOY.plusDays(7);
+
+    private static final LocalDate LIMITE = HOY.plusDays(5);
 
     private static Playwright playwright;
 
@@ -111,10 +125,6 @@ class UC002InscribirUnParticipanteIT {
         return "http://localhost:" + puerto + ruta;
     }
 
-    /**
-     * Precondición de UC-002: existe al menos un taller abierto, dado de alta
-     * por el mismo actor con la pantalla de UC-001.
-     */
     private void darDeAltaUnTaller(int cupo) {
         pagina.navigate(url("/"));
         pagina.getByRole(AriaRole.LINK,
@@ -123,7 +133,8 @@ class UC002InscribirUnParticipanteIT {
                 new Page.GetByRoleOptions().setName("Dar de alta un taller"))).isVisible();
 
         pagina.getByLabel("Nombre").fill(NOMBRE_TALLER);
-        pagina.getByLabel("Fecha").fill(LocalDate.now().plusDays(7).format(FORMATO));
+        pagina.getByLabel("Fecha de inicio del taller").fill(INICIO.format(FORMATO));
+        pagina.getByLabel("Fecha límite de inscripción").fill(LIMITE.format(FORMATO));
         pagina.getByLabel("Cupo").fill(String.valueOf(cupo));
         pagina.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Dar de alta")).click();
@@ -160,12 +171,22 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A1: No hay talleres con inscripción abierta")
+    void avisaCuandoNoHayTalleresConInscripcionAbierta() {
+        talleres.save(new Taller(NOMBRE_TALLER, INICIO, HOY.minusDays(1), HOY.minusDays(2), 10));
+        abrirLaInscripcion();
+
+        assertThat(pagina.getByText(SIN_TALLERES)).isVisible();
+        assertThat(pagina.getByLabel("Taller")).hasCount(0);
+        assertEquals(0, inscripciones.count());
+    }
+
+    @Test
     @UseCase(id = "UC-002")
     void muestraElFormularioConLosTalleresDisponibles() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
 
-        // Step 2: el sistema muestra los talleres abiertos.
         assertThat(pagina.getByLabel("Taller").locator("option")).hasText(NOMBRE_TALLER);
         assertThat(pagina.getByLabel("Nombre")).isEmpty();
         assertThat(pagina.getByLabel("Documento")).isEmpty();
@@ -174,28 +195,25 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", businessRules = "BR-004")
+    @UseCase(id = "UC-002", businessRules = "BR-005")
     void inscribeAlParticipanteEnEstadoVigente() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
 
-        // Steps 3 y 4: elige el taller, ingresa los datos y confirma.
         inscribir("  Ana Perez  ", " 12345678 ");
 
-        // Step 5: la inscripción queda vigente y el sistema confirma.
         assertThat(pagina.getByText(MENSAJE_INSCRIPCION)).isVisible();
         assertEquals(1, inscripciones.count());
         assertEquals(1, vigentes());
         assertEquals("Ana Perez", unicaVigente().getNombre());
         assertEquals("12345678", unicaVigente().getDocumento());
 
-        // El formulario vuelve vacío para inscribir a otro participante.
         assertThat(pagina.getByLabel("Nombre")).isEmpty();
         assertThat(pagina.getByLabel("Documento")).isEmpty();
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
     void rechazaElNombreFaltanteSinPerderLosDatos() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
@@ -209,7 +227,7 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = "BR-001")
+    @UseCase(id = "UC-002", scenario = "A2: Datos faltantes o inválidos", businessRules = "BR-001")
     void rechazaElDocumentoFaltanteSinPerderLosDatos() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
@@ -223,7 +241,7 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = "BR-002")
+    @UseCase(id = "UC-002", scenario = "A5: Cupo completo", businessRules = "BR-003")
     void rechazaLaInscripcionCuandoElCupoEstaCompleto() {
         darDeAltaUnTaller(1);
         abrirLaInscripcion();
@@ -234,14 +252,13 @@ class UC002InscribirUnParticipanteIT {
         inscribir("Beto Gomez", "22222222");
 
         assertThat(pagina.getByText(ERROR_CUPO_COMPLETO)).isVisible();
-        // No se crea una inscripción y la vigente existente no se modifica.
         assertEquals(1, inscripciones.count());
         assertEquals(1, vigentes());
         assertEquals("Ana Perez", unicaVigente().getNombre());
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto", businessRules = "BR-003")
+    @UseCase(id = "UC-002", scenario = "A6: Documento ya inscripto", businessRules = "BR-004")
     void rechazaElDocumentoYaInscripto() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
@@ -257,12 +274,11 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación")
+    @UseCase(id = "UC-002", scenario = "A7: El taller cambió durante la confirmación")
     void avisaCuandoElTallerCambioDuranteLaConfirmacion() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
-        // Simula la carrera que ADR-003 detecta con bloqueo optimista.
-        doThrow(new edu.unam.talleres.modelo.InscripcionException("El taller cambió y la inscripción no quedó hecha."))
+        doThrow(new edu.unam.talleres.modelo.InscripcionException(ERROR_TALLER_CAMBIADO))
                 .when(servicioInscripciones).inscribir(eq(taller().getId()), anyString(), anyString());
 
         inscribir("Ana Perez", "12345678");
@@ -272,7 +288,7 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
+    @UseCase(id = "UC-002", scenario = "A3: El bedel abandona la inscripción")
     void abandonarLaInscripcionDescartaLosDatos() {
         darDeAltaUnTaller(10);
         abrirLaInscripcion();
@@ -290,5 +306,15 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByLabel("Nombre")).isEmpty();
         assertThat(pagina.getByLabel("Documento")).isEmpty();
         assertEquals(0, inscripciones.count());
+    }
+
+    @TestConfiguration
+    static class RelojFijo {
+
+        @Bean
+        @Primary
+        Clock relojFijo() {
+            return Clock.fixed(INSTANTE, ZONA);
+        }
     }
 }
