@@ -15,6 +15,16 @@
 set -u
 MODELO="${MODELO:-opencode/deepseek-v4.1-flash-free}"
 
+EVENTOS=""
+EXPORT_TMP=""
+BODY=""
+limpiar() {
+  [ -n "${EVENTOS:-}" ] && rm -f "$EVENTOS"
+  [ -n "${EXPORT_TMP:-}" ] && rm -f "$EXPORT_TMP"
+  [ -n "${BODY:-}" ] && rm -f "$BODY"
+}
+trap limpiar EXIT
+
 if [ $# -lt 1 ]; then
   sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
@@ -63,6 +73,8 @@ N=$(find registro -maxdepth 1 -name '[0-9][0-9][0-9]-*.txt' | wc -l)
 NNN=$(printf '%03d' $((N + 1)))
 BASE="registro/$NNN-${ETIQUETA%-}"
 EVENTOS="$(mktemp)"
+EXPORT_TMP="$(mktemp)"
+BODY="$(mktemp)"
 
 {
   echo "Comando: $DESCRIPCION"
@@ -74,34 +86,144 @@ opencode run --format json -m "$MODELO" ${OPCIONES[@]+"${OPCIONES[@]}"} "${MENSA
 CODIGO=$?
 echo "Fin: $(date '+%Y-%m-%d %H:%M:%S')  código de salida: $CODIGO" >> "$BASE.txt"
 
-# Texto legible: lo que dijo el agente y las herramientas que usó (si hay python).
 PY="$(command -v python3 || command -v python || true)"
+if [ -z "$PY" ]; then
+  echo "Advertencia: no se encontró python; el .txt no podrá incluir el detalle de la sesión." >&2
+fi
+
+# Extrae el ID de sesión del stream de eventos.
+SESION=""
 if [ -n "$PY" ]; then
-  "$PY" - "$EVENTOS" >> "$BASE.txt" <<'EOF'
+  SESION=$("$PY" - "$EVENTOS" <<'PY'
 import json, sys
-print()
-for linea in open(sys.argv[1], encoding='utf-8'):
+for linea in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    try:
+        ev = json.loads(linea)
+    except ValueError:
+        continue
+    for fuente in (ev, ev.get('part') or {}):
+        for clave in ('sessionID', 'sessionId', 'session_id'):
+            valor = fuente.get(clave)
+            if isinstance(valor, str) and valor:
+                print(valor)
+                raise SystemExit
+PY
+)
+fi
+if [ -z "$SESION" ]; then
+  SESION=$(grep -o '"sessionID"[[:space:]]*:[[:space:]]*"[^"]*"' "$EVENTOS" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+fi
+
+validar_export() {
+  [ -s "$1" ] || return 1
+  if [ -n "$PY" ]; then
+    "$PY" - "$1" <<'PY'
+import json, sys
+try:
+    datos = json.load(open(sys.argv[1], encoding='utf-8'))
+except Exception:
+    raise SystemExit(1)
+if not isinstance(datos, dict):
+    raise SystemExit(1)
+mensajes = datos.get('messages')
+if not isinstance(mensajes, list) or not mensajes:
+    raise SystemExit(1)
+PY
+  else
+    grep -q '"messages"' "$1" || return 1
+  fi
+}
+
+# Exporta la sesión completa y la valida antes de guardarla.
+EXPORT_ERROR=""
+if [ -n "$SESION" ]; then
+  if opencode session export "$SESION" > "$EXPORT_TMP" 2>/dev/null && validar_export "$EXPORT_TMP"; then
+    mv "$EXPORT_TMP" "$BASE.export.json"
+    chmod 644 "$BASE.export.json"
+  elif opencode export "$SESION" > "$EXPORT_TMP" 2>/dev/null && validar_export "$EXPORT_TMP"; then
+    mv "$EXPORT_TMP" "$BASE.export.json"
+    chmod 644 "$BASE.export.json"
+  else
+    EXPORT_ERROR="no se pudo exportar la sesión o el export quedó vacío"
+    rm -f "$EXPORT_TMP"
+  fi
+else
+  EXPORT_ERROR="opencode no informó una sesión"
+fi
+
+# Texto legible: lo que dijo el agente y las herramientas que usó.
+if [ -s "$BASE.export.json" ] && [ -n "$PY" ]; then
+  "$PY" - "$BASE.export.json" > "$BODY" <<'PY'
+import json, sys
+
+def resumen(entrada):
+    for clave in ('filePath', 'path', 'command', 'pattern', 'query', 'url', 'id', 'description'):
+        valor = entrada.get(clave)
+        if isinstance(valor, str) and valor:
+            return valor.replace('\n', ' ')[:200]
+    return ''
+
+datos = json.load(open(sys.argv[1], encoding='utf-8'))
+for mensaje in datos.get('messages', []):
+    if mensaje.get('type') != 'assistant':
+        continue
+    for parte in (mensaje.get('content') or mensaje.get('parts') or []):
+        tipo = parte.get('type')
+        if tipo == 'text' and parte.get('text'):
+            print(parte['text'].rstrip())
+            print()
+        elif tipo == 'tool':
+            estado = parte.get('state') or {}
+            nombre = parte.get('name') or parte.get('tool') or 'tool'
+            print(f"[{nombre}] {resumen(estado.get('input') or {})} -> {estado.get('status', '')}")
+PY
+elif [ -s "$BASE.export.json" ]; then
+  echo "(sin python: el detalle está en $BASE.export.json)" > "$BODY"
+elif [ -n "$PY" ]; then
+  "$PY" - "$EVENTOS" > "$BODY" <<'PY'
+import json, sys
+
+def resumen(entrada):
+    for clave in ('filePath', 'path', 'command', 'pattern', 'query', 'url', 'id', 'description'):
+        valor = entrada.get(clave)
+        if isinstance(valor, str) and valor:
+            return valor.replace('\n', ' ')[:200]
+    return ''
+
+for linea in open(sys.argv[1], encoding='utf-8', errors='replace'):
     try:
         ev = json.loads(linea)
     except ValueError:
         continue
     parte = ev.get('part') or {}
     if parte.get('type') == 'text' and parte.get('text'):
-        print(parte['text'].rstrip()); print()
+        print(parte['text'].rstrip())
+        print()
     elif parte.get('type') == 'tool':
         estado = parte.get('state') or {}
-        e = estado.get('input') or {}
-        print(f"[{parte.get('tool')}] {e.get('filePath') or e.get('command') or e.get('pattern') or ''} -> {estado.get('status')}")
-EOF
+        nombre = parte.get('tool') or parte.get('name') or 'tool'
+        print(f"[{nombre}] {resumen(estado.get('input') or {})} -> {estado.get('status', '')}")
+PY
 else
-  echo "(sin python: el detalle está en $BASE.export.json)" >> "$BASE.txt"
+  echo "(sin python y sin export: no se pudo reconstruir la salida)" > "$BODY"
 fi
 
-SESION=$(grep -o '"sessionID":"[^"]*"' "$EVENTOS" | head -1 | cut -d'"' -f4)
-rm -f "$EVENTOS"
-if [ -n "$SESION" ]; then
-  echo "Sesión: $SESION" >> "$BASE.txt"
-  opencode session export "$SESION" > "$BASE.export.json" 2>/dev/null
+if [ ! -s "$BODY" ] || ! grep -q '[^[:space:]]' "$BODY"; then
+  echo "(sin respuesta del agente ni herramientas)" > "$BODY"
+  EXPORT_ERROR="${EXPORT_ERROR:-la sesión no contiene respuesta ni herramientas}"
+fi
+
+{
+  echo
+  cat "$BODY"
+  echo "Sesión: ${SESION:-desconocida}"
+  if [ -n "$EXPORT_ERROR" ]; then
+    echo "Export: error - $EXPORT_ERROR"
+  fi
+} >> "$BASE.txt"
+
+if [ -n "$EXPORT_ERROR" ]; then
+  CODIGO=1
 fi
 
 # Commit con lo que cambió el skill y su registro.
@@ -111,9 +233,21 @@ if [ -n "$(git diff --cached --name-only -- . ':(exclude)registro')" ]; then
 else
   RESUMEN="$DESCRIPCION (sin cambios en el proyecto)"
 fi
-git commit -q -m "$RESUMEN" -m "Modelo: $MODELO
-Sesión: ${SESION:-desconocida}
-Registro: $BASE.txt"
+
+CUERPO="$({
+  printf 'Modelo: %s\n' "$MODELO"
+  printf 'Sesión: %s\n' "${SESION:-desconocida}"
+  printf 'Registro: %s\n' "$BASE.txt"
+  if [ -n "$EXPORT_ERROR" ]; then
+    printf 'Export: error - %s\n' "$EXPORT_ERROR"
+  else
+    printf 'Export: %s\n' "$BASE.export.json"
+  fi
+})"
+
+# MSYS_NO_PATHCONV evita que Git Bash/MSYS convierta el comando que empieza
+# con "/" en una ruta Windows dentro del mensaje del commit.
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' git commit -q -m "$RESUMEN" -m "$CUERPO"
 
 echo
 sed -n '/^$/,$p' "$BASE.txt" | grep -v '^\[' | tail -20
