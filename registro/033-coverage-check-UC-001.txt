@@ -1,0 +1,89 @@
+Comando: /coverage-check UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-16 19:29:07
+Fin: 2026-12-16 19:32:20  código de salida: 0
+
+[skill] coverage-check -> completed
+[glob] **/agents/uc-coverage.md -> completed
+[glob] docs/use_cases/UC-001* -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/aiup-jte-jpa/agents/uc-coverage.md -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[shell] find . -path ./referencia -prune -o -path ./.git -prune -o -type f -print | sort -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/docs/requirements.md -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/jte/alta/formulario.jte -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/test/java/edu/unam/talleres/modelo/TallerTest.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/test/java/edu/unam/talleres/arquitectura/ReglasDeArquitecturaTest.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/resources/application.properties -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/resources/db/migration/V001__create_taller_table.sql -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/resources/db/migration/V003__alter_taller_fechas.sql -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/resources/db/migration/V004__cerrar_inscripciones.sql -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/jte/layout/marco.jte -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/pom.xml -> completed
+[grep] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/test -> completed
+[grep] /home/hotdog/poo2/Integrador-POO2-G08-2026/src -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/docs/entity_model.md -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/docs/pantalla.md -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/docs/adr/ADR-003.md -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/docs/adr/ADR-009.md -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/TalleresApplication.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/controlador/InicioController.java -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/jte/inicio/principal.jte -> completed
+[read] /home/hotdog/poo2/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+Auditando UC-001, modo both.
+
+## UC-001 Dar de alta un taller — implementation and tests
+
+Implementation 20/26 · Tests 18/25 aplicables (C-001: n/a) · Spec: docs/use_cases/UC-001-dar-de-alta-un-taller.md
+
+Precondiciones: n/a — la especificación declara que no hay.
+
+| Unit | Description | Implementation | Test | Verdict |
+| --- | --- | --- | --- | --- |
+| Step 1 | El bedel solicita dar de alta un taller | Covered — `TallerController.java:32`, `marco.jte:25` | Covered — `UC001DarDeAltaUnTallerIT.java:109` | Covered |
+| Step 2 | El sistema muestra el formulario con nombre, fecha de inicio, fecha límite y cupo | Covered — `alta/formulario.jte:14` | Covered — `UC001DarDeAltaUnTallerTest.java:83`, `UC001DarDeAltaUnTallerIT.java:128` | Covered |
+| Step 3 | El bedel ingresa los cuatro datos | Covered — `alta/formulario.jte:16` | Covered — `UC001DarDeAltaUnTallerIT.java:144` | Covered |
+| Step 4 | El bedel confirma el alta | Covered — `alta/formulario.jte:31`, `TallerController.java:43` | Covered — `UC001DarDeAltaUnTallerTest.java:93`, `UC001DarDeAltaUnTallerIT.java:148` | Covered |
+| Step 5 | Toma la fecha actual y comprueba el orden de las fechas | Covered — `TallerService.java:24`, `Taller.java:59` | Covered — `UC001DarDeAltaUnTallerTest.java:109`, `TallerTest.java:58` | Covered |
+| Step 6 | Da de alta con inscripción abierta y muestra confirmación | Covered — `TallerService.java:26`, `Taller.java:71`, `TallerController.java:54` | Covered — `UC001DarDeAltaUnTallerTest.java:98`, `UC001DarDeAltaUnTallerIT.java:150` | Covered |
+| A1 | Datos faltantes o inválidos: mensaje en español sin perder datos | Partial — `TallerController.java:56`, `alta/formulario.jte:10` (no rechaza nombre > 100) | Partial — `UC001DarDeAltaUnTallerTest.java:122`, `UC001DarDeAltaUnTallerIT.java:163` (sin caso > 100) | Partial |
+| A2 | Fechas fuera de orden: mensaje y continuar en step 3 | Covered — `Taller.java:59`, `TallerController.java:56` | Covered — `UC001DarDeAltaUnTallerTest.java:207`, `UC001DarDeAltaUnTallerTest.java:224`, `UC001DarDeAltaUnTallerIT.java:201` | Covered |
+| A3 | El bedel abandona el alta y se descartan los datos | Covered — `TallerController.java:32` (formulario siempre vacío, sin estado) | Covered — `UC001DarDeAltaUnTallerTest.java:326`, `UC001DarDeAltaUnTallerIT.java:240` | Covered |
+| BR-001 | Datos obligatorios, nombre hasta 100 caracteres, fechas dd/mm/aaaa | Partial — `Taller.java:46`, `TallerController.java:67` (falta longitud de nombre) | Partial — `UC001DarDeAltaUnTallerTest.java:122` (falta nombre > 100 y fecha límite vacía) | Partial |
+| BR-002 | Fecha de alta = fecha actual del Clock, no la ingresa el bedel | Covered — `TallerService.java:24`, `TalleresApplication.java:17` | Covered — `UC001DarDeAltaUnTallerTest.java:109`, `UC001DarDeAltaUnTallerIT.java:154` | Covered |
+| BR-003 | fecha de alta < fecha límite <= fecha de inicio | Covered — `Taller.java:59`, `V003__alter_taller_fechas.sql:16` | Covered — `UC001DarDeAltaUnTallerTest.java:207`, `UC001DarDeAltaUnTallerTest.java:224`, `TallerTest.java:58` | Covered |
+| BR-004 | Cupo entero entre 1 y 100 | Covered — `Taller.java:63`, `TallerController.java:75` | Covered — `UC001DarDeAltaUnTallerTest.java:241`, `TallerTest.java:83` | Covered |
+| BR-005 | Nace con inscripción abierta y admite inscripciones hasta la fecha límite inclusive | Covered — `Taller.java:71`, `Taller.java:109` | Covered — `UC001DarDeAltaUnTallerTest.java:114`, `TallerTest.java:124` | Covered |
+| Post-S-1 | El taller queda con nombre, fecha de inicio, fecha límite y cupo | Covered — `TallerService.java:26`, `Taller.java:66` | Covered — `UC001DarDeAltaUnTallerTest.java:102` | Covered |
+| Post-S-2 | Queda con inscripción abierta y puede recibir inscripciones hasta el límite inclusive | Covered — `Taller.java:71`, `Taller.java:109` | Covered — `UC001DarDeAltaUnTallerTest.java:114`, `TallerTest.java:124` | Covered |
+| Post-F-1 | No se crea ningún taller si falla | Covered — `Taller.java:46`, `TallerService.java:22` | Covered — `UC001DarDeAltaUnTallerTest.java:135` | Covered |
+| Post-F-2 | Los talleres existentes no se modifican si falla | Covered — `TallerService.java:26` (solo inserta) | Missing — ningún test siembra un taller existente antes de un rechazo | Missing |
+| NFR-001 | Respuesta < 2 segundos en la máquina de bedelía | Partial — `TallerController.java:32` (sin medición) | Partial — ninguna prueba mide latencia | Partial |
+| NFR-002 | Todo rechazo muestra mensaje en español sin perder datos | Partial — `TallerController.java:56`, `alta/formulario.jte:10` (el nombre > 100 termina en error de base) | Partial — `UC001DarDeAltaUnTallerTest.java:122`, `UC001DarDeAltaUnTallerIT.java:163` | Partial |
+| C-001 | Java 21, Spring Boot, un único módulo Maven | Covered — `pom.xml:8`, `pom.xml:30` | n/a — restricción de build, no observable por prueba | Covered |
+| C-002 | Spring Data JPA, H2, Flyway, `ddl-auto=validate`, `open-in-view=false` | Covered — `pom.xml:39`, `application.properties:6` | Covered — `UC001DarDeAltaUnTallerTest.java:36` (arranque valida esquema) | Covered |
+| C-003 | Spring MVC + JTE + Bootstrap 5.3.3 en `layout/marco.jte` | Covered — `TallerController.java:19`, `alta/formulario.jte:3`, `marco.jte:9` | Covered — `UC001DarDeAltaUnTallerTest.java:86`, `UC001DarDeAltaUnTallerIT.java:128` | Covered |
+| C-004 | Sin usuarios, contraseñas, roles, sesión ni Spring Security | Covered — `pom.xml:32` (sin dependencia de seguridad) | Covered — `UC001DarDeAltaUnTallerTest.java:84`, `UC001DarDeAltaUnTallerTest.java:93` (acceso sin login) | Covered |
+
+No ejecuté la suite; los veredictos de prueba son de lectura del código. Si hace falta confirmar que pasa, la corrida queda pendiente del lado que llama.
+
+### Gaps
+
+1. **Post-F-2 sin prueba (Missing).** Ningún test de UC-001 siembra un taller existente antes de un alta rechazada y afirma que sigue sin cambios; los tests de fallo parten de la base vacía (`UC001DarDeAltaUnTallerTest.java:71`). Se cierra con `/spring-boot-test UC-001`.
+2. **BR-001 / A1 / NFR-002 parciales (Partial).** `Taller.java:45-66` no valida que el nombre tenga hasta 100 caracteres: solo lo limita la columna (`Taller.java:21`, `V001__create_taller_table.sql:5`), así que un nombre de 101 caracteres termina en error de base en vez de un mensaje en español en la misma pantalla. Se cierra con `/implement UC-001`; además, ningún test de UC-001 prueba el nombre de 101 caracteres ni la fecha límite vacía, lo que se cierra con `/spring-boot-test UC-001`.
+3. **NFR-001 parcial (Partial).** No hay medición ni prueba que verifique el límite de 2 segundos por página; el flujo es una petición síncrona simple, pero el límite no está afirmado. Se cierra con `/spring-boot-test UC-001` o con una medición de aceptación fuera de la suite.
+
+### Drift
+
+1. `Taller.java:66` recorta espacios del nombre con `strip()`, comportamiento que BR-001 no describe; los tests lo fijan (`TallerTest.java:36`, `UC001DarDeAltaUnTallerTest.java:94`). Si se quiere conservar, `/use-case-spec UC-001`; si no, `/implement UC-001`.
+
+### Suggested status
+
+`Implemented` no está justificado mientras falte el rechazo por longitud del nombre (BR-001/A1/NFR-002). `Tested` tampoco, por los huecos de prueba y porque la suite no fue ejecutada. No modifiqué la línea `**Status:**` (sigue `Approved`).
+
+Sesión: ses_d7f06c337ffeM81oOID86DJLbD
