@@ -1,0 +1,374 @@
+Comando: /implement UC-002
+Modelo: opencode/big-pickle
+Inicio: 2026-12-15 21:03:20
+Fin: 2026-12-15 21:08:54  código de salida: 0
+
+[bash] find /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src -maxdepth 4 -type f 2>/dev/null | head -30 -> completed
+[bash] ls -la /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/use_cases/ | head -20 -> completed
+[skill]  -> completed
+[bash] sed -n '1,220p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/requirements.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/entity_model.md -> completed
+[bash] sed -n '1,220p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/glossary.md -> completed
+[bash] find /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java -maxdepth 5 -type f | sort -> completed
+[bash] find /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/resources/db/migration -maxdepth 2 -type f | sort -> completed
+[bash] ls /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr 2>/dev/null || echo "NO_ADR_DIR" -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-001.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-002.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-003.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-004.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-006.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-005.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-007.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/adr/ADR-008.md -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/pom.xml -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/resources/application.properties -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/jte/inscribir/formulario.jte -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/jte/layout/marco.jte -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/controlador/InscripcionController.java -> completed
+[bash] sed -n '1,320p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/servicio/InscripcionService.java -> completed
+[bash] sed -n '1,320p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/servicio/InscripcionTransaccionalService.java -> completed
+[bash] sed -n '1,320p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[bash] sed -n '1,320p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/servicio/CancelacionService.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/controlador/CancelacionController.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/servicio/ConsultaService.java -> completed
+[bash] ls /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/pantalla.md 2>/dev/null || echo "NO_PANTALLA" -> completed
+[bash] sed -n '1,120p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/docs/pantalla.md -> completed
+[bash] find /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/test/java -maxdepth 5 -type f | sort -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/main/java/edu/unam/talleres/modelo/InscripcionException.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[bash] sed -n '1,260p' /Users/diego/Documents/builds/Integrador-POO2-G08-2026/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '260,360p' src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '260,340p' src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && rg -n "ObjectOptimisticLockingFailureException|InscripcionTransaccionalService|CancelacionTransaccionalService" src/main/java src/test/java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '1,120p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '220,280p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '1,90p' src/main/java/edu/unam/talleres/controlador/CancelacionController.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '260,340p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '1,120p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '170,260p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && sed -n '170,260p' src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[bash] cat > /tmp/fix_patch.py << 'PY'
+from pathlib import Path
+root = Path('/Users/diego/Documents/builds/Integrador-POO2-G08-2026')
+
+# InscripcionTransaccionalService
+(root/'src/main/java/edu/unam/talleres/servicio/InscripcionTransaccionalService.java').write_text('''package edu.unam.talleres.servicio;
+
+import edu.unam.talleres.modelo.EstadoInscripcion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+class InscripcionTransaccionalService {
+
+    private final TallerRepository talleres;
+    private final InscripcionRepository inscripciones;
+
+    InscripcionTransaccionalService(TallerRepository talleres, InscripcionRepository inscripciones) {
+        this.talleres = talleres;
+        this.inscripciones = inscripciones;
+    }
+
+    @Transactional
+    void inscribir(Long tallerId, String nombre, String documento) {
+        // UC-002 BR-001: el taller es obligatorio.
+        if (tallerId == null) {
+            throw new InscripcionException("El taller es obligatorio.");
+        }
+        Taller taller = talleres.buscarParaInscribir(tallerId)
+                .orElseThrow(() -> new InscripcionException("El taller elegido no es válido."));
+        String documentoLimpio = documento == null ? "" : documento.strip();
+        long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
+        boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
+                .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, EstadoInscripcion.VIGENTE);
+        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+    }
+}
+''')
+
+# InscripcionService
+(root/'src/main/java/edu/unam/talleres/servicio/InscripcionService.java').write_text('''package edu.unam.talleres.servicio;
+
+import java.util.List;
+
+import edu.unam.talleres.dto.TallerOpcion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class InscripcionService {
+
+    private final TallerRepository talleres;
+    private final InscripcionTransaccionalService transaccional;
+
+    public InscripcionService(TallerRepository talleres, InscripcionTransaccionalService transaccional) {
+        this.talleres = talleres;
+        this.transaccional = transaccional;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TallerOpcion> talleres() {
+        return talleres.findAllByOrderByIdAsc().stream()
+                .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
+                .toList();
+    }
+
+    public void inscribir(Long tallerId, String nombre, String documento) {
+        try {
+            transaccional.inscribir(tallerId, nombre, documento);
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            // UC-002 A4: el taller cambió durante la confirmación.
+            throw new InscripcionException("El taller cambió y la inscripción no quedó hecha.", ex);
+        }
+    }
+}
+''')
+
+# InscripcionException add cause ctor
+(root/'src/main/java/edu/unam/talleres/modelo/InscripcionException.java').write_text('''package edu.unam.talleres.modelo;
+
+public class InscripcionException extends RuntimeException {
+
+    public InscripcionException(String message) {
+        super(message);
+    }
+
+    public InscripcionException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+''')
+
+# InscripcionController remove OOLFE
+(root/'src/main/java/edu/unam/talleres/controlador/InscripcionController.java').write_text('''package edu.unam.talleres.controlador;
+
+import edu.unam.talleres.dto.FormularioInscripcion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.servicio.InscripcionService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/inscripciones")
+public class InscripcionController {
+
+    private final InscripcionService inscripciones;
+
+    public InscripcionController(InscripcionService inscripciones) {
+        this.inscripciones = inscripciones;
+    }
+
+    @GetMapping("/nueva")
+    public String formulario(Model model) {
+        Object mensaje = model.getAttribute("mensaje");
+        model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(), "", "", "",
+                null, mensaje == null ? null : mensaje.toString()));
+        return "inscribir/formulario";
+    }
+
+    @PostMapping
+    public String confirmar(@RequestParam(required = false) String tallerId,
+            @RequestParam String nombre, @RequestParam String documento,
+            Model model, RedirectAttributes redirect) {
+        try {
+            inscripciones.inscribir(taller(tallerId), nombre, documento);
+            redirect.addFlashAttribute("mensaje", "Participante inscripto.");
+            return "redirect:/inscripciones/nueva";
+        } catch (InscripcionException ex) {
+            model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(),
+                    tallerId == null ? "" : tallerId, nombre, documento, ex.getMessage(), null));
+            return "inscribir/formulario";
+        }
+    }
+
+    private Long taller(String texto) {
+        try {
+            return Long.valueOf(texto.strip());
+        } catch (NumberFormatException | NullPointerException ex) {
+            throw new InscripcionException("El taller es obligatorio.");
+        }
+    }
+}
+''')
+
+# CancelacionTransaccionalService
+(root/'src/main/java/edu/unam/talleres/servicio/CancelacionTransaccionalService.java').write_text('''package edu.unam.talleres.servicio;
+
+import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+class CancelacionTransaccionalService {
+
+    private final TallerRepository talleres;
+    private final InscripcionRepository inscripciones;
+
+    CancelacionTransaccionalService(TallerRepository talleres, InscripcionRepository inscripciones) {
+        this.talleres = talleres;
+        this.inscripciones = inscripciones;
+    }
+
+    @Transactional
+    void cancelar(Long inscripcionId) {
+        Inscripcion inscripcion = inscripcionId == null ? null
+                : inscripciones.findById(inscripcionId).orElse(null);
+        if (inscripcion == null) {
+            throw new InscripcionException("La inscripción ya no está vigente.");
+        }
+        // La cancelación toca el taller en la misma transacción: si otro movimiento
+        // lo cambió, la confirmación falla con bloqueo optimista (ADR-003).
+        talleres.buscarParaInscribir(inscripcion.getTaller().getId());
+        inscripcion.cancelar();
+        inscripciones.save(inscripcion);
+        // UC-003 BR-003: el lugar vuelve al cupo; la disponibilidad sale de contar
+        // las vigentes, sin contador almacenado.
+    }
+}
+''')
+
+# CancelacionService
+(root/'src/main/java/edu/unam/talleres/servicio/CancelacionService.java').write_text('''package edu.unam.talleres.servicio;
+
+import java.util.List;
+
+import edu.unam.talleres.dto.InscripcionOpcion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.repositorio.InscripcionRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class CancelacionService {
+
+    private final InscripcionRepository inscripciones;
+    private final CancelacionTransaccionalService transaccional;
+
+    public CancelacionService(InscripcionRepository inscripciones, CancelacionTransaccionalService transaccional) {
+        this.inscripciones = inscripciones;
+        this.transaccional = transaccional;
+    }
+
+    @Transactional(readOnly = true)
+    public List<InscripcionOpcion> vigentes() {
+        return inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).stream()
+                .map(inscripcion -> new InscripcionOpcion(inscripcion.getId(),
+                        inscripcion.getTaller().getNombre(), inscripcion.getNombre(),
+                        inscripcion.getDocumento()))
+                .toList();
+    }
+
+    public void cancelar(Long inscripcionId) {
+        try {
+            transaccional.cancelar(inscripcionId);
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            // UC-003 A1: la inscripción ya no está vigente al confirmar.
+            throw new InscripcionException("La inscripción ya no está vigente.", ex);
+        }
+    }
+}
+''')
+
+# CancelacionController remove OOLFE
+(root/'src/main/java/edu/unam/talleres/controlador/CancelacionController.java').write_text('''package edu.unam.talleres.controlador;
+
+import edu.unam.talleres.dto.FormularioCancelacion;
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.servicio.CancelacionService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/inscripciones")
+public class CancelacionController {
+
+    private final CancelacionService cancelaciones;
+
+    public CancelacionController(CancelacionService cancelaciones) {
+        this.cancelaciones = cancelaciones;
+    }
+
+    @GetMapping("/cancelar")
+    public String formulario(Model model) {
+        Object mensaje = model.getAttribute("mensaje");
+        model.addAttribute("formulario", new FormularioCancelacion(cancelaciones.vigentes(), "", null,
+                mensaje == null ? null : mensaje.toString()));
+        return "cancelar/formulario";
+    }
+
+    @PostMapping("/cancelar")
+    public String confirmar(@RequestParam(required = false) String inscripcionId,
+            Model model, RedirectAttributes redirect) {
+        try {
+            cancelaciones.cancelar(inscripcion(inscripcionId));
+            redirect.addFlashAttribute("mensaje", "Inscripción cancelada.");
+            return "redirect:/inscripciones/cancelar";
+        } catch (InscripcionException ex) {
+            model.addAttribute("formulario", new FormularioCancelacion(cancelaciones.vigentes(),
+                    inscripcionId == null ? "" : inscripcionId, ex.getMessage(), null));
+            return "cancelar/formulario";
+        }
+    }
+
+    private Long inscripcion(String texto) {
+        try {
+            return Long.valueOf(texto.strip());
+        } catch (NumberFormatException | NullPointerException ex) {
+            throw new InscripcionException("La inscripción ya no está vigente.");
+        }
+    }
+}
+''')
+print('ok')
+PY
+python3 /tmp/fix_patch.py -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && grep -n "ObjectOptimisticLockingFailureException" src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && python3 - <<'PY'
+from pathlib import Path
+for p in [Path('src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java'), Path('src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java')]:
+    s=p.read_text()
+    s=s.replace('import org.springframework.orm.ObjectOptimisticLockingFailureException;\n','')
+    s=s.replace('doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))',
+                'doThrow(new edu.unam.talleres.modelo.InscripcionException("El taller cambió y la inscripción no quedó hecha."))')
+    s=s.replace('doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller().getId()))',
+                'doThrow(new edu.unam.talleres.modelo.InscripcionException("El taller cambió y la inscripción no quedó hecha."))')
+    p.write_text(s)
+    print('patched', p)
+PY
+ -> completed
+[bash] cd /Users/diego/Documents/builds/Integrador-POO2-G08-2026 && mvn -q -DskipTests test-compile 2>&1 | tail -30 -> completed
+UC-002 ya estaba implementado; lo reconcilié con ADR-008: moví la traducción de `ObjectOptimisticLockingFailureException` a servicios de aplicación (`InscripcionService/Transaccional`, `CancelacionService/Transaccional`) y dejé los controladores capturando solo `InscripcionException`. Reglas UC-002 BR-001..004 quedan marcadas en dominio/servicio.
+- `src/main/java/edu/unam/talleres/servicio/InscripcionService.java:33` (A4), `modelo/Taller.java`/`Inscripcion.java` (BRs)
+- Verificado con `mvn -q -DskipTests test-compile`.
+
+No cambié `**Status:**`. Pregunta abierta: ninguna.
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: ses_d83d6dcd0ffe042W73BlKxqyMK

@@ -70,7 +70,7 @@ EVENTOS="$(mktemp)"
   echo "Inicio: $(date '+%Y-%m-%d %H:%M:%S')"
 } > "$BASE.txt"
 echo "Ejecutando $DESCRIPCION con $MODELO (puede tardar varios minutos)..."
-opencode run --format json -m "$MODELO" "${OPCIONES[@]}" "${MENSAJE[@]}" > "$EVENTOS"
+opencode run --format json -m "$MODELO" ${OPCIONES[@]+"${OPCIONES[@]}"} "${MENSAJE[@]}" > "$EVENTOS"
 CODIGO=$?
 echo "Fin: $(date '+%Y-%m-%d %H:%M:%S')  código de salida: $CODIGO" >> "$BASE.txt"
 

@@ -3,7 +3,6 @@ package edu.unam.talleres.controlador;
 import edu.unam.talleres.dto.FormularioInscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.servicio.InscripcionService;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,12 +40,6 @@ public class InscripcionController {
         } catch (InscripcionException ex) {
             model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(),
                     tallerId == null ? "" : tallerId, nombre, documento, ex.getMessage(), null));
-            return "inscribir/formulario";
-        } catch (ObjectOptimisticLockingFailureException ex) {
-            // UC-002 A4: el taller cambió durante la confirmación.
-            model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(),
-                    tallerId == null ? "" : tallerId, nombre, documento,
-                    "El taller cambió y la inscripción no quedó hecha.", null));
             return "inscribir/formulario";
         }
     }
